@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Egypt Quest</title>
+<style>
+:root{--bg:#091321;--bg2:#14243a;--gold:#e9b85e;--tq:#56c9bd;--sand:#d8b36a;--w:#f8f5ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;background:var(--bg);color:var(--w);font:16px/1.55 system-ui,"Segoe UI",Tahoma,sans-serif;overflow-x:hidden;min-height:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+a{color:inherit}[hidden]{display:none!important}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:#091321f2;border-bottom:1px solid #e9b85e33;display:flex;align-items:center;gap:8px;padding:8px 14px}
+nav b{color:var(--gold);letter-spacing:1px;white-space:nowrap}
+.links{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.links a{padding:8px 12px;border-radius:8px;text-decoration:none;white-space:nowrap;font-size:14px}
+.links a:hover,.links a.on{background:var(--bg2);color:var(--gold)}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold);padding:9px 16px;border-radius:10px;text-decoration:none;display:inline-block;transition:.2s;min-height:42px}
+button:hover,.btn:hover{background:var(--gold);color:var(--bg)}
+.pri{background:var(--gold);color:var(--bg);font-weight:700}
+:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:18px 14px 30px;animation:in .4s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@keyframes pop{from{transform:scale(0)}}
+h1,h2,h3{margin:.4em 0}h1{font-size:clamp(30px,7vw,56px);color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--bg2);border:1px solid #e9b85e33;border-radius:14px;overflow:hidden;transition:.2s}
+.card:hover{transform:translateY(-3px);border-color:var(--gold)}
+.card>div{padding:14px}.card>svg{display:block;width:100%;height:auto}
+.hero{position:relative;border-radius:18px;overflow:hidden;padding:50px 22px;background:linear-gradient(#0a1830,#14243a);min-height:360px;display:flex;flex-direction:column;justify-content:center}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.45}
+.hero>*:not(svg){position:relative}
+.bar{height:12px;background:#0007;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--tq),var(--gold));transition:width .8s}
+.stat{text-align:center;padding:16px}.stat b{display:block;font-size:30px;color:var(--gold)}
+.viewer{position:relative;height:min(68vh,560px);background:#000;border-radius:14px;overflow:hidden;touch-action:none;cursor:grab}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.viewer iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.viewer.fr{touch-action:auto;cursor:auto}
+.tools{position:absolute;inset-inline-end:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}.tools button{background:#091321cc;padding:6px 12px;min-height:38px}
+.msg{position:absolute;inset:0;display:grid;place-items:center;background:var(--bg);text-align:center;padding:20px;z-index:3}
+.info{background:var(--bg2);border-inline-start:4px solid var(--tq);border-radius:10px;padding:12px 14px;margin-top:12px;min-height:56px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.tabs .btn{padding:6px 12px;min-height:38px}
+.opt{display:block;width:100%;text-align:start;margin:8px 0;color:var(--w);border-color:#fff4}
+.ok{background:#1f7a5a!important;border-color:var(--tq)!important;color:#fff!important}.no{background:#7a2a2a!important;color:#fff!important}
+.badge{text-align:center;padding:14px}.badge.lock{filter:grayscale(1);opacity:.45}.badge span{font-size:36px;display:block}
+#toasts{position:fixed;bottom:16px;left:0;right:0;z-index:50;display:grid;justify-items:center;gap:6px;pointer-events:none}
+.toast{background:var(--gold);color:var(--bg);font-weight:700;padding:10px 18px;border-radius:30px;animation:in .3s}
+.ov{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:60;padding:14px}.ov>div{background:var(--bg2);padding:22px;border-radius:14px;max-width:360px}
+svg.map{width:100%;height:auto;max-height:68vh;background:#0c1d33;border-radius:14px;touch-action:none;cursor:grab}
+.mk{cursor:pointer;fill:var(--gold);stroke:#fff;stroke-width:1.5}
+input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--gold);background:var(--bg);color:var(--w);width:100%;max-width:300px}
+.ph{display:block;width:100%;height:160px;object-fit:cover}.strip{overflow-x:auto;background:#000;-webkit-overflow-scrolling:touch}.strip img{display:block;max-width:none;width:auto;content-visibility:auto}
+footer{opacity:.8;font-size:13px;padding:10px 14px 26px;text-align:center;max-width:800px;margin:0 auto}
+@media(max-width:600px){nav{gap:5px;padding:6px 8px}nav b{font-size:12px}.links a{padding:8px;font-size:13px}main{padding:12px 10px 24px}.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.viewer{height:min(62vh,480px)}button,.btn{padding:9px 12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.travel-head{background:linear-gradient(120deg,#14243a,#1c3c50);border:1px solid #e9b85e55;border-radius:16px;padding:20px;margin:12px 0 18px}
+.travel-card{background:var(--bg2);border:1px solid #e9b85e33;border-radius:14px;padding:16px;min-width:0}
+.travel-card h3{color:var(--gold);margin-top:0}
+.travel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:12px 0}
+.travel-card select,.travel-card input{display:block;width:100%;max-width:none;margin:6px 0 12px}
+.travel-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.travel-muted{color:#c5cfdb;font-size:13px}.travel-price{font-size:23px;color:var(--gold);font-weight:800}
+.travel-place{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid #ffffff18;padding:12px 0}
+.travel-place:first-of-type{border-top:0}.travel-place p{margin:3px 0}.travel-pill{font-size:12px;color:var(--tq)}
+
+/* ===== EGYPT QUEST — premium visual refresh ===== */
+:root{
+  --bg:#090b10;--bg2:#141923;--gold:#e7bd70;--tq:#65d5c7;--sand:#e6c995;--w:#f7f3ea;
+  --panel:rgba(22,29,40,.88);--line:rgba(231,189,112,.22);--shadow:0 18px 55px rgba(0,0,0,.34);
+}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{
+ background:radial-gradient(ellipse at 82% -8%,rgba(183,132,55,.17),transparent 34%),
+ radial-gradient(ellipse at 0% 42%,rgba(45,116,111,.10),transparent 32%),var(--bg);
+ color:var(--w);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+ letter-spacing:.08px;
+}
+nav{
+ background:rgba(8,11,16,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ border-bottom:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.18);padding:11px clamp(10px,2vw,24px);gap:12px;
+}
+nav b{font-size:14px;letter-spacing:2px;color:var(--gold);display:flex;align-items:center;gap:8px}
+nav b:before{content:"𓋹";font-size:22px;color:var(--sand);text-shadow:0 0 18px #e7bd7066}
+.links{gap:5px;scrollbar-width:none}
+.links a{font-weight:600;color:#c8cbd0;border:1px solid transparent;transition:background .22s,border-color .22s,color .22s}
+.links a:hover,.links a.on{background:linear-gradient(135deg,#e7bd7022,#e7bd7008);border-color:#e7bd7044;color:var(--gold)}
+main{max-width:1220px;padding:clamp(14px,2.5vw,28px) clamp(12px,2.2vw,24px) 48px;animation:premiumIn .55s ease both}
+@keyframes premiumIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+h1,h2,h3{letter-spacing:-.45px;line-height:1.2}
+h1{font-size:clamp(34px,7vw,68px);font-weight:850;letter-spacing:1px;color:var(--gold);text-shadow:0 8px 35px #0008}
+h2{font-size:clamp(22px,4vw,30px);font-weight:800;margin:34px 0 16px;display:flex;align-items:center;gap:12px}
+h2:after{content:"";height:1px;flex:1;max-width:130px;background:linear-gradient(90deg,var(--gold),transparent);opacity:.65}
+h3{font-weight:750}
+p{color:#d6d8dc}
+.hero{
+ isolation:isolate;min-height:clamp(390px,52vw,570px);padding:clamp(30px,6vw,76px);
+ border:1px solid #e7bd7055;border-radius:26px;box-shadow:var(--shadow);
+ background:radial-gradient(ellipse at 80% 75%,#b9853b35,transparent 35%),
+ linear-gradient(115deg,rgba(7,10,15,.98) 0%,rgba(13,22,31,.92) 54%,rgba(42,35,26,.88) 100%);
+}
+.hero:before{content:"";position:absolute;inset:12px;border:1px solid #e7bd7028;border-radius:19px;pointer-events:none;z-index:-1}
+.hero:after{content:"𓂀";position:absolute;inset-inline-end:5%;top:7%;font-size:clamp(110px,22vw,250px);line-height:1;color:#e7bd700b;pointer-events:none;z-index:-1}
+.hero>svg{opacity:.62;filter:drop-shadow(0 12px 25px #0008)}
+.hero h1{max-width:800px;background:linear-gradient(100deg,#fff4d8 0%,#e7bd70 48%,#fff0c9 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.hero p{max-width:650px;color:#e3e0d8;font-size:clamp(15px,2vw,18px)}
+button,.btn{
+ border:1px solid #e7bd7077;border-radius:12px;padding:10px 17px;min-height:44px;
+ color:var(--gold);background:rgba(231,189,112,.055);font-weight:700;
+ box-shadow:0 5px 18px #0002;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s;
+}
+button:hover,.btn:hover{transform:translateY(-2px);background:#e7bd701b;border-color:var(--gold);color:#fff1ce;box-shadow:0 10px 24px #0004}
+.pri{background:linear-gradient(135deg,#f0d18e,#c99443);border-color:#f5dca6;color:#17130c;font-weight:850;box-shadow:0 8px 24px #d4a34b35}
+.pri:hover{background:linear-gradient(135deg,#ffe6ad,#d6a653);color:#17130c}
+.grid{gap:18px}
+.card,.travel-card{
+ background:linear-gradient(150deg,rgba(29,37,49,.97),rgba(17,22,31,.97));
+ border:1px solid rgba(231,189,112,.17);border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.17);
+ transition:transform .24s,border-color .24s,box-shadow .24s;
+}
+.card:hover,.travel-card:hover{transform:translateY(-5px);border-color:#e7bd7070;box-shadow:0 18px 38px rgba(0,0,0,.32)}
+.card>div{padding:18px}
+.card .ph{height:190px;object-fit:cover;filter:saturate(.88) contrast(1.04);transition:transform .5s,filter .5s}
+.card:hover .ph{transform:scale(1.025);filter:saturate(1.05) contrast(1.06)}
+.stat{padding:22px 16px;background:linear-gradient(145deg,#1c2532,#111720)}
+.stat b{font-size:clamp(28px,5vw,38px);background:linear-gradient(120deg,#fff0c9,#e7bd70);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar{height:10px;background:#070a0e;border:1px solid #ffffff12;border-radius:20px}
+.bar i{background:linear-gradient(90deg,#55c9bd,#e7bd70);border-radius:20px;box-shadow:0 0 14px #65d5c755}
+.travel-head{padding:clamp(20px,4vw,34px);border-radius:22px;border:1px solid #e7bd7055;box-shadow:var(--shadow);background:radial-gradient(circle at 90% 20%,#e7bd7020,transparent 34%),linear-gradient(120deg,#171e29,#25251f)}
+.travel-card{padding:19px;min-width:0}
+.travel-card h3{color:var(--gold)}
+.travel-grid{gap:16px}
+.travel-price{color:#f1cd83;text-shadow:0 0 18px #e7bd7022}
+.travel-place{border-color:#ffffff17;padding:15px 0}
+.info{background:linear-gradient(120deg,#172b32,#17202b);border-inline-start:4px solid var(--tq);border-radius:13px;padding:15px 17px;color:#e7eceb}
+.tabs{gap:8px;margin:14px 0 18px}
+.tabs .btn{border-radius:999px}
+.viewer{border:1px solid #e7bd7044;border-radius:18px;box-shadow:var(--shadow)}
+.tools button{background:rgba(8,12,18,.84);backdrop-filter:blur(10px);border:1px solid #e7bd7044;color:#f4dfb4}
+input,select{background:#0d131c!important;color:var(--w)!important;border:1px solid #e7bd7055!important;border-radius:11px!important;min-height:44px}
+input:focus,select:focus{outline:2px solid #65d5c7!important;outline-offset:2px}
+.opt{text-align:start;border:1px solid #ffffff24;border-radius:12px;background:#ffffff08;color:var(--w)}
+.opt:hover{background:#e7bd7019;border-color:#e7bd7088}
+.badge{border-radius:16px}
+svg.map{border:1px solid #e7bd7044;box-shadow:var(--shadow)}
+footer{color:#aeb5bf;border-top:1px solid #ffffff12;margin-top:10px;padding-top:22px}
+#toasts .toast{background:linear-gradient(120deg,#f0d18e,#c99443);box-shadow:var(--shadow)}
+@media(max-width:700px){
+ nav{flex-wrap:wrap;padding:8px 10px;gap:7px}nav b{font-size:12px}.links{order:3;flex-basis:100%;max-width:100%;padding-bottom:2px}.links a{font-size:12px;padding:8px 10px}
+ main{padding:12px 11px 34px}.hero{min-height:410px;padding:34px 22px;border-radius:19px}.hero:before{inset:8px;border-radius:13px}
+ .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:13px}.card>div{padding:15px}.card .ph{height:165px}
+ h2{margin-top:28px}.travel-card{padding:15px}.travel-head{padding:19px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}main{animation:none}}
+
+nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#080b10!important}
+.tools button{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.hero>svg{filter:none!important}
+.card .ph{filter:none!important;transition:none!important}.card:hover .ph{transform:none!important}
+</style></head>
+<body>
+<nav id="nv"></nav><main id="app"></main>
+<footer id="ft"></footer><div id="toasts" aria-live="polite"></div>
+<script>
+const $=s=>document.querySelector(s);
+let S={xp:0,coins:0,p:{a1:0,a2:0,a3:0},name:'Explorer',lang:'en',ach:[],seen:[],ci:[]};
+try{const old=JSON.parse(localStorage.getItem('eq')||'{}');if(old&&typeof old==='object'){Object.assign(S,old);S.p=Object.assign({a1:0,a2:0,a3:0},old.p||{});S.ach=Array.isArray(old.ach)?old.ach:[];S.seen=Array.isArray(old.seen)?old.seen:[];S.ci=Array.isArray(old.ci)?old.ci.filter(k=>typeof k=='string'):[];S.xp=Math.max(0,Number(S.xp)||0);S.coins=Math.max(0,Number(S.coins)||0);S.lang=S.lang==='ar'?'ar':'en'}}catch(e){}
+const save=()=>{try{localStorage.setItem('eq',JSON.stringify(S))}catch(e){}};
+const L=x=>Array.isArray(x)?x[S.lang=='ar'?1:0]:x,u=k=>L(U[k]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const see=k=>{if(!S.seen.includes(k)){S.seen.push(k);save()}};
+let cur=null,tok=0;
+const U={home:['Home','الرئيسية'],explore:['Explore','استكشف'],p360:['360°','360°'],m3d:['3D','ثلاثي الأبعاد'],adv:['Adventures','المغامرات'],map:['Map','الخريطة'],rew:['Rewards & Profile','المكافآت والملف'],
+tag:['Turn Every Visit Into an Adventure.','حوّل كل زيارة إلى مغامرة.'],
+intro:['Explore Egypt’s landmarks through 360° scenes, 3D models, mysteries and quizzes. Earn XP, coins and badges — no account needed.','استكشف معالم مصر عبر مشاهد 360° ومجسمات ثلاثية الأبعاد وألغاز واختبارات. اجمع نقاط الخبرة والعملات والأوسمة بدون حساب.'],
+start:['Start Exploring','ابدأ الاستكشاف'],e360:['Explore 360°','استكشف 360°'],choose:['Choose an Adventure','اختر مغامرة'],
+feat:['Featured destinations','وجهات مميزة'],advs:['Featured adventures','مغامرات مميزة'],stats:['Your progress','تقدّمك'],xp:['Total XP','مجموع الخبرة'],coins:['Coins','العملات'],miss:['Missions completed','مهام مكتملة'],places:['Places explored','أماكن مستكشفة'],
+how:['How it works','كيف تعمل'],load:['Loading…','جارٍ التحميل…'],err:['Could not load the 3D/360° engine. Check your internet connection and reload.','تعذّر تحميل محرك 3D/360°. تحقق من الإنترنت وأعد التحميل.'],
+reset:['Reset view','إعادة الضبط'],
+hint:['Drag inside the 360° view to look around; scroll or pinch to zoom. If a tour does not load, open it in a new tab.','اسحب داخل مشهد 360° للنظر حولك؛ استخدم العجلة أو القرص للتكبير. إذا لم تُحمَّل الجولة فافتحها في تبويب جديد.'],
+hint3:['Drag to rotate, scroll or pinch to zoom, click a part of the model to learn about it.','اسحب للتدوير، استخدم العجلة أو القرص للتكبير، واضغط على جزء من المجسم لتعرف عنه.'],
+src360:['Source','المصدر'],open360:['Open the full 360° tour in a new tab','افتح جولة 360° كاملة في تبويب جديد'],listen:['Audio guide','مرشد صوتي'],ci:['I’m here — check in','أنا هنا — سجّل حضوري'],ciFar:['You are not near this landmark (check-in works within 2 km).','لست قرب هذا المعلم (التسجيل يعمل ضمن 2 كم).'],ciDone:['You already checked in here.','سجّلت حضورك هنا من قبل.'],ciOk:['Checked in! +30 XP · +15 🪙','تم تسجيل حضورك! ‎+30 خبرة · ‎+15 🪙'],back360:['Back to the online 360° tour','العودة لجولة 360° على الإنترنت'],
+modnote:['Simplified procedural models for education — not scientifically accurate reconstructions.','مجسمات مبسطة مولّدة بالكود للتعليم — وليست إعادة بناء دقيقة علمياً.'],
+p360t:['360° Ancient Explorer','مستكشف 360° الأثري'],gal:['Photos','الصور'],galn:['Real photographs supplied for this project, shown flat and undistorted. The 360° tours are on the 360° page.','صور حقيقية قُدمت للمشروع وتُعرض مسطحة دون تشويه. جولات 360° في صفحة 360°.'],g360:['Real 360° equirectangular panorama (the flat source looks curved by design) — rotates in the 360° Explorer','بانوراما 360° حقيقية equirectangular (المصدر المسطح يبدو منحنياً عمداً) — تدور في مستكشف 360°'],gwide:['Wide panoramic photograph — NOT a 2:1 equirectangular, so it is not placed on the 360° sphere. Scroll sideways.','صورة بانورامية عريضة — ليست equirectangular بنسبة 2:1، لذلك لا تُعرض على كرة 360°. مرّر جانبياً.'],greg:['Regular wide photograph — not a 360° scene. Scroll sideways.','صورة عريضة عادية — ليست مشهد 360°. مرّر جانبياً.'],gsrc:['Photographer / source / license','المصور / المصدر / الترخيص'],gnone:['Not embedded in the file and not verified — confirm at the original source before public use.','غير مضمّن في الملف وغير مؤكد — تأكد من المصدر الأصلي قبل الاستخدام العام.'],
+own:['Load my own 360° photo','تحميل صورة 360° خاصة بي'],crph:['Source / license (type before loading)','المصدر / الترخيص (اكتبه قبل التحميل)'],pload:['Loading panorama…','جارٍ تحميل البانوراما…'],pfail:['Could not load this photo — showing the online 360° tour instead.','تعذّر تحميل الصورة — يتم عرض جولة 360° على الإنترنت بدلاً منها.'],pratio:['This image is not a 2:1 equirectangular panorama, so it was rejected (ordinary photos would be distorted).','هذه الصورة ليست بانوراما equirectangular بنسبة 2:1، لذلك رُفضت (الصور العادية تتشوّه).'],nocr:['Source not stated','المصدر غير مذكور'],m3dt:['3D Ancient Explorer','مستكشف 3D الأثري'],
+next:['Next stage','المرحلة التالية'],done:['Finish','إنهاء'],correct:['Correct! +20 XP, +10 coins.','صحيح! ‎+20 خبرة، ‎+10 عملات.'],wrong:['Not quite — read the hint in the story and try again.','ليست صحيحة — حاول مرة أخرى.'],
+bonus:['Bonus +50 XP +25 🪙','مكافأة ‎+50 خبرة ‎+25 🪙'],begin:['Begin','ابدأ'],cont:['Continue','تابع'],view:['View result','عرض النتيجة'],stage:['Stage','المرحلة'],
+fin:['Mission complete!','اكتملت المهمة!'],ownbadge:['Badge unlocked','وسام جديد'],
+prof:['Player profile','ملف اللاعب'],nick:['Nickname','الاسم المستعار'],level:['Explorer level','مستوى المستكشف'],badges:['Badges','الأوسمة'],comp:['Completed adventures','المغامرات المكتملة'],recent:['Recent achievements','أحدث الإنجازات'],none:['Nothing yet — start an adventure!','لا شيء بعد — ابدأ مغامرة!'],
+nextlv:['Progress to next level','التقدم نحو المستوى التالي'],partner:['Partner rewards — planned future feature','مكافآت الشركاء — ميزة مخططة مستقبلاً'],
+pnote:['No partners or redemption system exist yet. These are ideas only:','لا يوجد شركاء ولا نظام استبدال حالياً. هذه أفكار فقط:'],
+pr:[['Restaurant discounts','خصومات المطاعم'],['Museum gift shop offers','عروض متاجر المتاحف'],['Souvenir discounts','خصومات التذكارات'],['Tourism partner offers','عروض شركاء السياحة']],
+rall:['Reset all progress','مسح كل التقدم'],conf:['Delete all XP, coins, badges and progress? This cannot be undone.','حذف كل الخبرة والعملات والأوسمة والتقدم؟ لا يمكن التراجع.'],yes:['Yes, reset','نعم، امسح'],no:['Cancel','إلغاء'],
+legend:['● Destination marker','● علامة وجهة'],mapnote:['Schematic outline of Egypt with approximate points. Pan by dragging, zoom with buttons/wheel/pinch. Live OpenStreetMap tiles need an internet connection and run in the Leaflet version (see notes). GPS check-in is available on each 360° page.','مخطط تقريبي لمصر بنقاط تقريبية. حرّك بالسحب وكبّر بالأزرار أو العجلة. خرائط OpenStreetMap الحية تتطلب إنترنت وتعمل في نسخة Leaflet (انظر الملاحظات). تسجيل الحضور بالـGPS متاح في صفحة كل مشهد 360°.'],
+mhint:['Tap a marker to see details.','اضغط على علامة لعرض التفاصيل.'],
+disc:['Adventure stories are fictional educational experiences built around real historical locations. Facts are brief summaries; 360° tours are embedded from their original publishers and 3D models are simplified illustrations. Map points are approximate.','قصص المغامرات تجارب تعليمية خيالية مبنية حول أماكن تاريخية حقيقية. المعلومات ملخصات موجزة؛ وجولات 360° مضمّنة من ناشريها الأصليين والمجسمات رسوم توضيحية مبسطة. نقاط الخريطة تقريبية.'],
+travel:['Travel Assistant','مساعد الرحلات'],travelTag:['Explore nearby, plan your day and estimate your budget.','اكتشف الأماكن القريبة وخطط يومك واحسب ميزانيتك.'],gps:['Use my location','استخدم موقعي'],gpsWait:['Requesting location permission…','جارٍ طلب إذن الموقع…'],gpsOk:['Your location is ready.','تم تحديد موقعك.'],gpsNo:['Location unavailable. Allow location access in your browser and use HTTPS.','تعذر تحديد موقعك. اسمح بالوصول للموقع من المتصفح واستخدم HTTPS.'],near:['Nearby attractions','أماكن سياحية قريبة'],nearHelp:['Distances are calculated from your GPS location when you allow access.','يتم حساب المسافات من موقعك بعد السماح بالوصول إليه.'],directions:['Directions','الاتجاهات'],noDist:['Distance unavailable','المسافة غير متاحة'],trip:['Plan my day','خطط يومي'],hours:['Time available','الوقت المتاح'],budget:['Your budget (EGP)','ميزانيتك (جنيه)'],interest:['Main interest','اهتمامك الأساسي'],history:['History & archaeology','التاريخ والآثار'],photos:['Photography & views','التصوير والمناظر'],family:['Family friendly','أنشطة عائلية'],adventure:['Adventure','المغامرة'],build:['Build my itinerary','أنشئ برنامجي'],prices:['Average prices','متوسط الأسعار'],egyptian:['Egyptian visitor','زائر مصري'],foreign:['International visitor','زائر أجنبي'],adult:['Adult ticket','تذكرة بالغ'],student:['Student ticket','تذكرة طالب'],transport:['Transport (rough estimate)','المواصلات (تقديري تقريبي)'],food:['Food (rough estimate)','الأكل (تقديري تقريبي)'],hotel:['Hotel per night (rough estimate)','الفندق لليلة (تقديري تقريبي)'],priceNote:['Planning estimates only; transport, meals and hotel rates vary by date, provider and demand. Check official ticket sites before payment.','أرقام استرشادية للتخطيط فقط؛ تختلف المواصلات والطعام والفنادق حسب التاريخ ومقدم الخدمة والطلب. تحقق من المواقع الرسمية قبل الدفع.'],smart:['Smart recommendations','ترشيحات ذكية'],recHelp:['Suggestions adapt to your budget and selected interest.','الاقتراحات تتغير حسب ميزانيتك واهتمامك.'],updated:['Ticket prices checked 11 Nov 2026','تمت مراجعة أسعار التذاكر في 11 نوفمبر 2026'],egp:['EGP','جنيه'],openMap:['Open in Google Maps','افتح على خرائط جوجل'],planReady:['Suggested day plan','برنامج اليوم المقترح'],budgetLow:['Budget-friendly','اقتصادي'],budgetMid:['Balanced','متوسط'],budgetHigh:['Premium','مميز'],gem:['Grand Egyptian Museum','المتحف المصري الكبير'],sphinx:['Great Sphinx','أبو الهول'],pyramids:['Giza Pyramids Plateau','منطقة أهرامات الجيزة'],solar:['Khufu Ship Museum','متحف مراكب خوفو'],lunch:['Lunch break','استراحة غداء'],planNote:['This is a suggested sequence, not a live booking or traffic prediction. Use Maps for live routes and travel times.','هذا ترتيب مقترح وليس حجزاً أو توقعاً مباشراً للزحام. استخدم الخرائط لمعرفة الطريق والوقت الفعلي.']};
+const HW=[[['Pick a place','اختر مكاناً'],['Choose a destination.','اختر وجهة.']],[['Look around','انظر حولك'],['Explore in 360° and 3D.','استكشف بـ360° وثلاثي الأبعاد.']],[['Solve','حلّ الألغاز'],['Answer the question in each stage.','أجب عن سؤال كل مرحلة.']],[['Earn rewards','اجمع المكافآت'],['Get XP, coins and badges.','احصل على خبرة وعملات وأوسمة.']]];
+const DS=[
+{k:'giza',n:['Giza Plateau','هضبة الجيزة'],d:['Home of the Great Pyramid, built for Khufu around 2600 BCE, and the Great Sphinx.','موطن الهرم الأكبر الذي بُني لخوفو حوالي 2600 ق.م وأبو الهول.'],a:'a1',ll:[29.9792,31.1342],pa:0,mo:0},
+{k:'karnak',n:['Karnak Temple, Luxor','معبد الكرنك، الأقصر'],d:['A vast temple complex dedicated mainly to Amun-Ra, built and expanded over roughly 2,000 years.','مجمع معابد ضخم مخصص أساساً لآمون رع، بُني وتوسّع على مدى نحو ألفي عام.'],a:'a2',ll:[25.7188,32.6573],pa:2,mo:3},
+{k:'philae',n:['Philae Temple, Aswan','معبد فيلة، أسوان'],d:['Temple of the goddess Isis, moved to Agilkia Island in the 1960s–70s to save it from rising water.','معبد للإلهة إيزيس، نُقل إلى جزيرة أجيليكا في الستينيات والسبعينيات لإنقاذه من ارتفاع المياه.'],a:'a3',ll:[24.0253,32.8841],pa:3,mo:5}];
+const Q=(t,q,o,c,f,pa,mo)=>({t,q,o,c,f,pa,mo});
+const A=[
+{id:'a1',em:'🔺',b:'pyr',ti:['The Pyramid Mystery','لغز الهرم'],sty:['A strange discovery is reported near the Great Pyramid. Solve five challenges to uncover the secret. (Fictional story — real history.)','أُبلغ عن اكتشاف غريب قرب الهرم الأكبر. حلّ خمسة تحديات لتكشف السر. (قصة خيالية — وتاريخ حقيقي.)'],st:[
+Q(['The Great Pyramid','الهرم الأكبر'],['For which pharaoh was the Great Pyramid of Giza built?','لأي فرعون بُني الهرم الأكبر في الجيزة؟'],[['Khufu','Ramses II','Tutankhamun','Akhenaten'],['خوفو','رمسيس الثاني','توت عنخ آمون','إخناتون']],0,['Khufu (Fourth Dynasty) built it as a royal tomb around 2600 BCE.','بناه خوفو (الأسرة الرابعة) كمقبرة ملكية حوالي 2600 ق.م.'],0,0),
+Q(['The Guardian','الحارس'],['The Great Sphinx combines which two forms?','أبو الهول يجمع بين أي شكلين؟'],[['Falcon body, human head','Lion body, human head','Bull body, lion head','Jackal body, human head'],['جسد صقر ورأس إنسان','جسد أسد ورأس إنسان','جسد ثور ورأس أسد','جسد ابن آوى ورأس إنسان']],1,['It is carved from the limestone bedrock and is generally linked to Khafre.','نُحت من الصخر الجيري ويُنسب عادةً إلى خفرع.'],1,1),
+Q(['Ancient Writing','الكتابة القديمة'],['Which discovery helped scholars decode hieroglyphs?','أي اكتشاف ساعد العلماء على فك رموز الهيروغليفية؟'],[['Narmer Palette','Rosetta Stone','Palermo Stone','Amarna Letters'],['لوحة نعرمر','حجر رشيد','حجر باليرمو','رسائل تل العمارنة']],1,['The Rosetta Stone carries one decree in three scripts; Champollion made the breakthrough in 1822.','يحمل حجر رشيد مرسوماً واحداً بثلاث كتابات، وحقق شامبليون الاختراق عام 1822.'],0,5),
+Q(['The Afterlife','الحياة الآخرة'],['Anubis, the jackal-headed god, was linked to what?','أنوبيس، الإله برأس ابن آوى، ارتبط بماذا؟'],[['Harvest and floods','Mummification and guiding the dead','Storms and war','Music and dance'],['الحصاد والفيضان','التحنيط وإرشاد الموتى','العواصف والحرب','الموسيقى والرقص']],1,['Anubis oversaw embalming and protected the dead on their journey.','أشرف أنوبيس على التحنيط وحمى الموتى في رحلتهم.'],1,4),
+Q(['The Final Secret','السر الأخير'],['In the weighing of the heart, the heart is balanced against what?','في وزن القلب، يُوزن القلب مقابل ماذا؟'],[['A golden crown','The feather of Maat','A scarab beetle','A stone from the Nile'],['تاج ذهبي','ريشة ماعت','جعران','حجر من النيل']],1,['Spells from the Book of the Dead guided the soul; a heart lighter than Maat’s feather meant a righteous life.','ساعدت تعاويذ كتاب الموتى الروح؛ والقلب الأخف من ريشة ماعت يدل على حياة صالحة.'],0,4)]},
+{id:'a2',em:'🏛️',b:'kar',ti:['Secrets of Karnak','أسرار الكرنك'],sty:['Whispers say the priests of Karnak hid a final riddle among the stones. Follow the five stages to find it. (Fictional story — real history.)','يقال إن كهنة الكرنك أخفوا لغزاً أخيراً بين الأحجار. اتبع المراحل الخمس لتجده. (قصة خيالية — وتاريخ حقيقي.)'],st:[
+Q(['Temple of Amun-Ra','معبد آمون رع'],['Karnak was mainly dedicated to which god?','لأي إله خُصص الكرنك أساساً؟'],[['Osiris','Amun-Ra','Sobek','Ptah'],['أوزيريس','آمون رع','سوبك','بتاح']],1,['Karnak’s main precinct honored Amun, later merged with Ra as Amun-Ra.','كرّم المجمع الرئيسي آمون الذي اندمج لاحقاً مع رع.'],2,3),
+Q(['The Great Hypostyle Hall','قاعة الأعمدة الكبرى'],['How many columns stand in the Great Hypostyle Hall?','كم عدد الأعمدة في قاعة الأعمدة الكبرى؟'],[['24','74','134','234'],['24','74','134','234']],2,['134 massive columns, the tallest about 21 m, fill the hall.','134 عموداً ضخماً، أطولها نحو 21 م، تملأ القاعة.'],2,3),
+Q(['The Sacred Lake','البحيرة المقدسة'],['What was the Sacred Lake used for?','فيمَ استُخدمت البحيرة المقدسة؟'],[['Ritual purification by priests','Royal fishing','Shipbuilding','Farm irrigation'],['التطهّر الطقسي للكهنة','صيد ملكي','بناء السفن','ري المحاصيل']],0,['Priests are believed to have purified themselves there before ceremonies.','يُعتقد أن الكهنة تطهّروا فيها قبل الطقوس.'],2,3),
+Q(['Ancient Obelisks','المسلات'],['Karnak’s obelisks were mostly carved from which stone?','من أي حجر نُحتت مسلات الكرنك غالباً؟'],[['Red granite from Aswan','White marble','Soft clay','Black basalt from Sinai'],['الجرانيت الأحمر من أسوان','رخام أبيض','طين لين','بازلت أسود من سيناء']],0,['Aswan granite was quarried and floated down the Nile.','استُخرج جرانيت أسوان ونُقل عبر النيل.'],2,2),
+Q(['Secret of the Priests','سر الكهنة'],['Karnak lies near which ancient city?','بالقرب من أي مدينة قديمة يقع الكرنك؟'],[['Memphis','Thebes','Alexandria','Amarna'],['منف','طيبة','الإسكندرية','تل العمارنة']],1,['Thebes (modern Luxor) was a religious capital, and Amun’s priests grew very influential.','كانت طيبة (الأقصر حالياً) عاصمة دينية، وأصبح كهنة آمون ذوي نفوذ كبير.'],2,5)]},
+{id:'a3',em:'🏝️',b:'phi',ti:['The Philae Mystery','لغز فيلة'],sty:['An island temple was saved from the waters, but a riddle may have been left behind. Solve five stages to find it. (Fictional story — real history.)','معبد جزيرة أُنقذ من المياه، وربما بقي لغز خلفه. حلّ خمس مراحل لتجده. (قصة خيالية — وتاريخ حقيقي.)'],st:[
+Q(['The Island of Philae','جزيرة فيلة'],['Why was Philae’s temple complex moved?','لماذا نُقل معبد فيلة؟'],[['An earthquake','Rising water after the Aswan High Dam','A war','Sand dunes'],['زلزال','ارتفاع المياه بعد السد العالي','حرب','الكثبان الرملية']],1,['The Aswan High Dam’s reservoir threatened it, so a UNESCO campaign relocated it.','هدّد خزان السد العالي المعبد، فنقلته حملة اليونسكو.'],3,5),
+Q(['The Goddess Isis','الإلهة إيزيس'],['Isis was worshipped as a goddess of what?','عُبدت إيزيس كإلهة لماذا؟'],[['War and storms','Magic and motherhood','Harvest tools','Only the desert'],['الحرب والعواصف','السحر والأمومة','أدوات الحصاد','الصحراء فقط']],1,['Isis was a protective mother goddess; Philae was a major center of her cult.','كانت إيزيس إلهة حامية وأماً، وكانت فيلة مركزاً مهماً لعبادتها.'],3,5),
+Q(['The Temple of Philae','معبد فيلة'],['Most of Philae’s surviving buildings date mainly to which period?','إلى أي عصر تعود معظم مباني فيلة الباقية؟'],[['Old Kingdom','Ptolemaic and Roman','Islamic','Modern'],['الدولة القديمة','البطلمي والروماني','الإسلامي','الحديث']],1,['Most surviving structures were built under the Ptolemies and Romans.','بُنيت معظم المباني الباقية في العصرين البطلمي والروماني.'],3,3),
+Q(['Nubian Heritage','التراث النوبي'],['Nubia stretches from southern Egypt into which country?','تمتد النوبة من جنوب مصر إلى أي دولة؟'],[['Libya','Sudan','Jordan','Greece'],['ليبيا','السودان','الأردن','اليونان']],1,['Nubia is the Nile region of southern Egypt and northern Sudan.','النوبة منطقة نهرية في جنوب مصر وشمال السودان.'],3,5),
+Q(['The Lost Island Mystery','لغز الجزيرة الضائعة'],['To which island was Philae’s temple relocated?','إلى أي جزيرة نُقل معبد فيلة؟'],[['Elephantine','Agilkia','Crete','Rhodes'],['إلفنتين','أجيليكا','كريت','رودس']],1,['The temples were rebuilt on Agilkia Island and reopened around 1980.','أُعيد بناء المعابد على جزيرة أجيليكا وافتُتحت نحو عام 1980.'],3,5)]}];
+const BD=[['pyr',['Pyramid Explorer','مستكشف الأهرام'],()=>S.p.a1>=5,'🔺'],['sph',['Sphinx Detective','محقق أبو الهول'],()=>S.p.a1>=2,'🕵️'],['sch',['Pharaoh’s Scholar','عالِم الفراعنة'],()=>S.p.a1>=3,'📜'],['kar',['Karnak Discoverer','مكتشف الكرنك'],()=>S.p.a2>=5,'🏛️'],['phi',['Philae Guardian','حارس فيلة'],()=>S.p.a3>=5,'🏝️'],['mas',['Master Explorer','المستكشف الأعظم'],()=>S.p.a1+S.p.a2+S.p.a3>=15,'👑'],['geo',['On-site Explorer','مستكشف ميداني'],()=>S.ci.length>=1,'📍']];
+const chk=()=>BD.forEach(b=>{if(b[2]()&&!S.ach.includes(b[0])){S.ach.push(b[0]);toast('🏅 '+L(b[1]))}});
+const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3200)};
+const art=(k,l)=>`<svg viewBox="0 0 300 150" role="img" aria-label="${esc(l||'Egypt')}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1830"/><stop offset="1" stop-color="#e9b85e"/></linearGradient></defs><rect width="300" height="150" fill="url(#g${k})"/>${['<path d="M30 130L110 45L190 130zM150 130L215 75L280 130z" fill="#d8b36a"/><path d="M110 45L190 130H110z" fill="#0003"/>','<g fill="#c9a066">'+[50,100,150,200,250].map(x=>`<rect x="${x-9}" y="55" width="18" height="75"/><rect x="${x-14}" y="48" width="28" height="9"/>`).join('')+'</g>','<g fill="#c9a066"><rect x="90" y="60" width="30" height="70"/><rect x="180" y="60" width="30" height="70"/><rect x="120" y="85" width="60" height="45"/></g>'][k]}<rect y="128" width="300" height="22" fill="${k==2?'#2b8f94':'#8a6234'}"/></svg>`;
+const dCard=(d,i)=>`<div class="card">${pic(i,L(d.n))}<div><h3>${L(d.n)}</h3><p>${L(d.d)}</p><p><a class="btn pri" href="#adv/${d.a}">${L(A.find(x=>x.id==d.a).ti)}</a> <a class="btn" href="#p360/${d.pa}">360°</a> <a class="btn" href="#m3d/${d.mo}">3D</a></p></div></div>`;
+// ---- Three.js lazy loader ----
+let TP;const lt=()=>TP||(TP=new Promise((ok,no)=>{const a=(s,n)=>{const e=document.createElement('script');e.src=s;e.onload=n;e.onerror=()=>{TP=null;no()};document.head.appendChild(e)};a('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',()=>a('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js',ok))}));
+function base(el){
+ const low=matchMedia('(max-width: 600px)').matches||((navigator.deviceMemory||4)<=2);
+ const r=new THREE.WebGLRenderer({antialias:!low,powerPreference:'low-power',alpha:false});
+ r.setPixelRatio(Math.min(devicePixelRatio||1,low?1:1.35));el.prepend(r.domElement);
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.1,1100);
+ let fn=()=>false,id=0,alive=true,dirty=true,ro;
+ const draw=()=>{id=0;if(!alive)return;const active=fn()===true;r.render(sc,cam);dirty=false;if(active&&!id)id=requestAnimationFrame(draw)};
+ const request=()=>{dirty=true;if(alive&&!id)id=requestAnimationFrame(draw)};
+ const rs=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();request()};
+ ro=new ResizeObserver(rs);ro.observe(el);rs();
+ const dispose=()=>{if(!alive)return;alive=false;if(id)cancelAnimationFrame(id);ro.disconnect();sc.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{for(const v of Object.values(m)){if(v&&v.isTexture)v.dispose()}m.dispose()})}});r.renderLists?.dispose();r.dispose();r.forceContextLoss?.();r.domElement.remove()};
+ cur=dispose;
+ return{r,sc,cam,tick:f=>{fn=f;request()},dirty:request,w:()=>el.clientWidth,h:()=>el.clientHeight,dispose};
+}
+// ---- Real 360° tours, embedded from their publishers (credit + "open original" link are always shown) ----
+const AIR=['Aerial 360° · AirPano','جوي 360° · AirPano'],VID=['360° video · YouTube','فيديو 360° · يوتيوب'];
+const GZ={u:'https://www.airpano.com/embed.php?3D=egypt-cairo-pyramids',l:'https://www.airpano.com/360photo/egypt-cairo-pyramids/',c:'Courtesy of AirPano.com · Sergey Semenov, Stas Sedov'};
+const LX={u:'https://www.airpano.com/embed.php?3D=luxor-egypt',l:'https://www.airpano.com/360photo/luxor-egypt/',c:'Courtesy of AirPano.com · Sergey Shandin'};
+const yt=(id,t,c='YouTube')=>({u:'https://www.youtube.com/embed/'+id+'?rel=0&playsinline=1',l:'https://www.youtube.com/watch?v='+id,c,t});
+const P=[
+{n:['Great Pyramid of Giza','الهرم الأكبر بالجيزة'],loc:['Giza Plateau','هضبة الجيزة'],d:'giza',e:[{...GZ,t:AIR},yt('ME9kjS8HGXY',VID)],f:[[['Great Pyramid','الهرم الأكبر'],['Built for Khufu around 2600 BCE; it stood about 146 m tall originally.','بُني لخوفو حوالي 2600 ق.م، وكان ارتفاعه الأصلي نحو 146 م.']],[['Mystery clue (fiction)','دليل لغز (خيال)'],['A carved mark hides the next riddle. Look for it in the Pyramid Mystery adventure.','علامة منقوشة تخفي اللغز التالي. ابحث عنها في مغامرة لغز الهرم.']]]},
+{n:['Great Sphinx','أبو الهول'],loc:['Giza Plateau','هضبة الجيزة'],d:'giza',e:[{...GZ,t:['Aerial 360° — find the Sphinx beside the pyramids','جوي 360° — ابحث عن أبي الهول بجوار الأهرامات']},yt('IZ81-3S-oVc',['At the Sphinx · BBC News 360° video','عند أبي الهول · فيديو 360° من BBC'],'BBC News (YouTube)')],f:[[['Great Sphinx','أبو الهول'],['About 73 m long and 20 m high, carved from limestone bedrock; generally linked to Khafre.','طوله نحو 73 م وارتفاعه 20 م، منحوت من الصخر الجيري؛ يُنسب عادة إلى خفرع.']],[['Open the mystery (fiction)','افتح اللغز (خيال)'],['Who guards the guardian? Solve stage 2 of the Pyramid Mystery to find out.','من يحرس الحارس؟ حلّ المرحلة 2 من لغز الهرم لتعرف.']]]},
+{n:['Karnak Temple','معبد الكرنك'],loc:['Luxor','الأقصر'],d:'karnak',e:[{...LX,t:['Aerial 360° — Luxor & Karnak · AirPano','جوي 360° — الأقصر والكرنك · AirPano']},yt('fH5YGE7jiRk',VID)],f:[[['Hypostyle Hall columns','أعمدة قاعة الأعمدة'],['The hall has 134 columns; the symbols carved on them honor the gods.','تضم القاعة 134 عموداً، وتحمل نقوشاً تكرّم الآلهة.']],[['Obelisk','المسلة'],['Obelisks were carved from single blocks of granite and topped with a gilded tip.','نُحتت المسلات من كتلة جرانيت واحدة وتعلوها قمة مذهّبة.']],[['Carved column','عمود منقوش'],['Karnak’s columns and walls are covered in hieroglyphic inscriptions and relief carvings.','تغطي النقوش الهيروغليفية والنقوش البارزة أعمدة الكرنك وجدرانه.']]]},
+{n:['Philae Temple','معبد فيلة'],loc:['Aswan','أسوان'],d:'philae',e:[yt('kd94KzaI_ic',['360° tour · YouTube','جولة 360° · يوتيوب']),yt('RLdNrLc64Mg',['VR experience · YouTube','تجربة VR · يوتيوب'])],f:[[['Temple of Isis','معبد إيزيس'],['Moved to Agilkia Island in the 1960s–70s to save it from rising water.','نُقل إلى جزيرة أجيليكا في الستينيات والسبعينيات لإنقاذه من ارتفاع المياه.']],[['The water','المياه'],['The Nile reservoir behind the Aswan High Dam is why the temple was relocated.','خزان النيل خلف السد العالي هو سبب نقل المعبد.']]]},
+{id:'gem',ll:[29.9934,31.1205],n:['Grand Egyptian Museum','المتحف المصري الكبير'],loc:['Giza','الجيزة'],d:'giza',e:[yt('5G3t6P00D5A',['360° video of the museum site (older, pre-opening footage)','فيديو 360° لموقع المتحف (لقطات أقدم قبل الافتتاح الكامل)'],'IDV Digital (YouTube)')],f:[[['Grand Egyptian Museum','المتحف المصري الكبير'],['About 2 km from the Giza pyramids; it opened fully in November 2025.','يبعد نحو 2 كم عن أهرامات الجيزة، وافتُتح بالكامل في نوفمبر 2025.']],[['Tutankhamun collection','مجموعة توت عنخ آمون'],['Its Tutankhamun galleries display the king’s full collection of more than 5,000 pieces together for the first time.','تعرض قاعاته مجموعة الملك توت عنخ آمون كاملة (أكثر من 5000 قطعة) معاً لأول مرة.']]]},
+{id:'egm',ll:[30.0478,31.2336],n:['Egyptian Museum, Tahrir','المتحف المصري بالتحرير'],loc:['Cairo','القاهرة'],d:'giza',e:[yt('8_VC8Is_2uQ',['VR 360° tour · YouTube','جولة VR 360° · يوتيوب']),yt('lnLGR1ar-d8',['Guided 360° tour · YouTube','جولة مع مرشد 360° · يوتيوب'])],f:[[['Egyptian Museum','المتحف المصري'],['The classic museum of pharaonic antiquities in downtown Cairo, opened in 1902.','المتحف الكلاسيكي للآثار الفرعونية في وسط القاهرة، وافتُتح عام 1902.']]]},
+{id:'luxortemple',ll:[25.6995,32.639],n:['Luxor Temple','معبد الأقصر'],loc:['Luxor','الأقصر'],d:'karnak',e:[yt('aAy4WHUZ7ec',['360° 4K VR tour','جولة 360° بدقة 4K']),yt('ZGWNcvnQQtU',['5.6K 360° VR video','فيديو 360° بدقة 5.6K']),yt('eaDJ0_bL2fk',['360° walk at dusk','جولة 360° وقت الغروب'])],f:[[['Luxor Temple','معبد الأقصر'],['Built mainly under Amenhotep III and Ramesses II; the Avenue of Sphinxes links it with Karnak.','بُني أساساً في عهد أمنحتب الثالث ورمسيس الثاني، ويربطه بالكرنك طريق الكباش.']]]},
+{id:'vok',ll:[25.7402,32.6014],n:['Valley of the Kings','وادي الملوك'],loc:['Luxor','الأقصر'],d:'karnak',e:[yt('Ta8GK4dE3t0',['360° tour of the valley','جولة 360° في الوادي']),yt('asNABWEfghw',['360° inside the tomb of Ramesses IV','360° داخل مقبرة رمسيس الرابع'])],f:[[['Valley of the Kings','وادي الملوك'],['Royal tombs of New Kingdom pharaohs on the West Bank; Tutankhamun’s tomb was found there in 1922.','مقابر ملوك الدولة الحديثة على البر الغربي، وفيها اكتُشفت مقبرة توت عنخ آمون عام 1922.']]]},
+{id:'abusimbel',ll:[22.3372,31.6258],n:['Abu Simbel Temples','معابد أبو سمبل'],loc:['Aswan','أسوان'],d:'philae',e:[yt('zaH5ZGu4vk8',['5.6K 360° VR · Great Temple','فيديو 360° VR · المعبد الكبير']),yt('9Sbu3OpfOwE',['Interactive 360° video','فيديو 360° تفاعلي'])],f:[[['Abu Simbel Temples','معابد أبو سمبل'],['Ramesses II’s rock temples were moved in the 1960s to save them from Lake Nasser.','نُقلت معابد رمسيس الثاني المنحوتة في الصخر في الستينيات لإنقاذها من بحيرة ناصر.']]]},
+{id:'komombo',ll:[24.4524,32.9284],n:['Kom Ombo Temple','معبد كوم أمبو'],loc:['Aswan','أسوان'],d:'philae',e:[yt('OgkOZqbZMT0',['360° VR tour','جولة 360° VR']),yt('-I2i4WXX89k',['360° walk (Spanish narration)','جولة 360° (بالإسبانية)'])],f:[[['Kom Ombo Temple','معبد كوم أمبو'],['A twin temple on the Nile dedicated to two gods.','معبد مزدوج على النيل مخصص لإلهين.']]]},
+{id:'citadel',ll:[30.0287,31.2599],n:['Citadel of Saladin','قلعة صلاح الدين'],loc:['Cairo','القاهرة'],d:'giza',e:[yt('4DtokS96qtc',['5.6K 360° VR · Citadel and Muhammad Ali Mosque','360° VR · القلعة ومسجد محمد علي'])],f:[[['Citadel of Saladin','قلعة صلاح الدين'],['A medieval fortress with the Muhammad Ali Mosque.','قلعة من العصور الوسطى بها مسجد محمد علي.']]]},
+{id:'muizz',ll:[30.051,31.262],n:['Al-Muizz Street','شارع المعز'],loc:['Cairo','القاهرة'],d:'giza',e:[yt('O0lQk53pgV8',['360° video of Khan el-Khalili (next to Al-Muizz Street)','فيديو 360° لخان الخليلي (بجوار شارع المعز)'])],f:[[['Al-Muizz Street','شارع المعز'],['An open-air walk through Islamic Cairo.','جولة مفتوحة في القاهرة الإسلامية.']]]},
+{id:'coptic',ll:[30.0053,31.2305],n:['Coptic Cairo','القاهرة القبطية'],loc:['Cairo','القاهرة'],d:'giza',e:[yt('KA1PC3_icog',['4K VR 360° · Hanging Church','VR 360° · الكنيسة المعلقة']),yt('q09Z8fi5Y0s',['360° inside the Hanging Church','360° داخل الكنيسة المعلقة'])],f:[[['Coptic Cairo','القاهرة القبطية'],['Ancient churches around the Hanging Church.','كنائس قديمة حول الكنيسة المعلقة.']]]},
+{id:'saqqara',ll:[29.8713,31.2165],n:['Saqqara Necropolis','منطقة سقارة'],loc:['Cairo','القاهرة'],d:'giza',e:[yt('fpRQgfbqcaY',['4K 360° inside the Step Pyramid','4K 360° داخل الهرم المدرّج']),yt('jrLLaclK4Mg',['360° VR tour of the first pyramid','جولة 360° VR للهرم الأول'])],f:[[['Saqqara Necropolis','منطقة سقارة'],['Home of the Step Pyramid of Djoser.','موطن هرم زوسر المدرّج.']]]}];
+// ---- Real panoramas: set src to a licensed 2:1 equirectangular image (URL or data: URI) and cr to [en,ar] credit/license text ----
+const IMG={karnak:null,giza:null,philae:null},TH={karnak:'https://commons.wikimedia.org/wiki/Special:FilePath/The_Great_Hypostyle_Hall,_Karnak_Temple,_Luxor,_LG,_EGY_(48009461648).jpg?width=1280',giza:'https://commons.wikimedia.org/wiki/Special:FilePath/Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg?width=1280',philae:'https://commons.wikimedia.org/wiki/Special:FilePath/Philae_Temple_Complex,_Agilkia_Island,_Aswan,_AG,_EGY_(48027051346).jpg?width=1280'};
+const PK=['giza','karnak','philae'];
+const pic=(i,l)=>`<img class="ph" data-k="${i}" loading="lazy" decoding="async" fetchpriority="low" width="640" height="213" src="${TH[PK[i]].replace('width=1280','width=640')}" alt="${esc(l)}">`;
+const PANO=P.map(()=>({src:null,cr:null}));
+const userPano={},userCr={};// session-only images chosen from the visitor's device
+addEventListener('error',e=>{const t=e.target;if(t.tagName=='IMG'&&t.dataset.k&&!t.dataset.f){t.dataset.f=1;t.src='data:image/svg+xml,'+encodeURIComponent(art(+t.dataset.k,'').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))}},true);
+function loadPano(i){return new Promise((ok,no)=>{const s=userPano[i]||PANO[i].src;if(!s)return no('load');const im=new Image();im.onload=()=>{if(Math.abs(im.width/im.height-2)>.04)return no('ratio');let gl=2048;try{const g=document.createElement('canvas').getContext('webgl');if(g){gl=g.getParameter(g.MAX_TEXTURE_SIZE);g.getExtension('WEBGL_lose_context')?.loseContext()}}catch(e){}const low=matchMedia('(max-width: 600px)').matches||(navigator.deviceMemory||4)<=2;const w=Math.min(im.width,gl,low?2048:4096);if(w>=im.width)return ok(im);const c=document.createElement('canvas');c.width=w;c.height=w/2;c.getContext('2d').drawImage(im,0,0,w,w/2);ok(c)};im.decoding='async';im.crossOrigin='anonymous';im.onerror=()=>no('load');im.src=s})}
+// ---- Procedural 3D models ----
+const mk=(g,c,x,y,z,i)=>{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,roughness:.85}));m.position.set(x,y,z);if(i)m.userData.i=i;return m};
+const R45=Math.PI/4,MN=[['Great Pyramid','الهرم الأكبر'],['Great Sphinx','أبو الهول'],['Obelisk','المسلة'],['Karnak Columns','أعمدة الكرنك'],['Sarcophagus','التابوت'],['Statue','التمثال']];
+const B=[
+()=>[mk(new THREE.ConeGeometry(2.6,3.2,4).rotateY(R45),0xd8b36a,0,1.6,0,['Casing & core','الغلاف والنواة','Built of limestone blocks; the Great Pyramid once had smooth outer casing stones.','بُني من كتل الحجر الجيري، وكان له أحجار تكسية ملساء.']),mk(new THREE.BoxGeometry(6,.2,6),0xb98d4e,0,-.1,0,['Base','القاعدة','Simplified base — not a survey-accurate reconstruction.','قاعدة مبسطة وليست إعادة بناء دقيقة.'])],
+()=>[mk(new THREE.BoxGeometry(3.2,1,1.2),0xc9a066,0,.5,0,['Lion body','جسد الأسد','The body is a reclining lion carved from bedrock.','الجسد أسد مستلقٍ منحوت من الصخر.']),mk(new THREE.BoxGeometry(.9,1,.9),0xc9a066,1.7,1.5,0,['Human head','الرأس البشري','Generally thought to portray a king, often linked to Khafre.','يُعتقد أنه يمثل ملكاً، ويُنسب غالباً إلى خفرع.']),mk(new THREE.BoxGeometry(1.1,.35,1.4),0xd9a45a,1.7,2.1,0,['Royal headdress','غطاء الرأس الملكي','The nemes headdress is a symbol of kingship.','غطاء النمس رمز للملكية.']),mk(new THREE.BoxGeometry(1.4,.35,1),0xb98d4e,2.2,.17,0,['Paws','المخالب','The paws stretch forward along the Sphinx’s front.','تمتد المخالب إلى الأمام.'])],
+()=>[mk(new THREE.CylinderGeometry(.35,.55,5,4).rotateY(R45),0xb5524a,0,2.5,0,['Shaft','العمود','Obelisks were carved from single blocks of granite.','نُحتت المسلات من كتلة جرانيت واحدة.']),mk(new THREE.ConeGeometry(.35,.6,4).rotateY(R45),0xf0c040,0,5.3,0,['Pyramidion','القمة الهرمية','The tip was often covered in shining metal.','كانت القمة تُغطى غالباً بمعدن لامع.']),mk(new THREE.BoxGeometry(1.6,.3,1.6),0x8a6234,0,.15,0,['Base','القاعدة','A stone base supports the shaft.','قاعدة حجرية تحمل العمود.'])],
+()=>{const o=[];for(let i=0;i<4;i++){const x=-2.4+i*1.6;o.push(mk(new THREE.CylinderGeometry(.45,.5,3,20),0xc9a066,x,1.5,0,['Column shaft','جسم العمود','Karnak’s Hypostyle Hall has 134 columns.','في قاعة الكرنك 134 عموداً.']),mk(new THREE.CylinderGeometry(.75,.45,.5,20),0xd9b070,x,3.25,0,['Capital','تاج العمود','Capitals often imitate papyrus plants.','تحاكي التيجان غالباً نبات البردي.']))}o.push(mk(new THREE.BoxGeometry(7,.4,1.3),0xb98d4e,0,3.7,0,['Architrave','العتب','A stone beam rests across the column tops.','عتب حجري يرتكز على قمم الأعمدة.']));return o},
+()=>[mk(new THREE.BoxGeometry(1.3,1,3),0x6b6b72,0,.5,0,['Chest','الصندوق','Sarcophagi enclosed and protected the coffin.','احتوت التوابيت وحمت الجسد.']),mk(new THREE.BoxGeometry(1.4,.35,3.1),0x55555c,0,1.17,0,['Lid','الغطاء','The lid was often carved with a face or inscriptions.','كان الغطاء يُنقش بوجه أو كتابات.']),mk(new THREE.SphereGeometry(.5,16,12),0xd9a45a,0,1.5,1.1,['Face','الوجه','Many coffins show an idealized face.','تُظهر توابيت كثيرة وجهاً مثالياً.'])],
+()=>[mk(new THREE.BoxGeometry(1.6,.4,1.6),0x8a6234,0,.2,0,['Pedestal','القاعدة','Statues stood on stone bases.','وُضعت التماثيل على قواعد حجرية.']),mk(new THREE.BoxGeometry(.5,1.6,.6),0xc9a066,-.3,1.2,0,['Legs','الساقان','Standing figures often step forward with the left leg.','غالباً تتقدم الساق اليسرى في التماثيل الواقفة.']),mk(new THREE.BoxGeometry(.5,1.6,.6),0xc9a066,.3,1.2,0,['Legs','الساقان','Standing figures often step forward with the left leg.','غالباً تتقدم الساق اليسرى في التماثيل الواقفة.']),mk(new THREE.BoxGeometry(1.1,1.4,.6),0xd9b070,0,2.7,0,['Torso','الجذع','The pose is rigid and formal.','الوضعية جامدة ورسمية.']),mk(new THREE.SphereGeometry(.4,16,12),0xc9a066,0,3.7,0,['Head','الرأس','Faces were idealized rather than realistic.','كانت الوجوه مثالية لا واقعية.']),mk(new THREE.CylinderGeometry(.25,.4,.7,12),0xf2ead0,0,4.3,0,['Crown','التاج','Crowns signaled royal or divine status.','أشارت التيجان إلى مكانة ملكية أو إلهية.'])]];
+// ---- Pages ----
+const R={};
+R.home=()=>{$('#app').innerHTML=`<section class="hero">${art(0,'')}<h1>EGYPT QUEST</h1><p style="font-size:20px;color:var(--sand)">${u('tag')}</p><p style="max-width:560px">${u('intro')}</p><p><a class="btn pri" href="#explore">${u('start')}</a> <a class="btn" href="#p360">${u('e360')}</a> <a class="btn" href="#adv">${u('choose')}</a></p></section>
+<h2>${u('feat')}</h2><div class="grid">${DS.map(dCard).join('')}</div>
+<h2>${u('advs')}</h2><div class="grid">${A.map(x=>`<a class="card" href="#adv/${x.id}" style="text-decoration:none"><div><div style="font-size:36px">${x.em}</div><h3>${L(x.ti)}</h3><p>${L(x.sty)}</p></div></a>`).join('')}</div>
+<h2>${u('stats')}</h2><div class="grid">${[['xp',S.xp],['coins',S.coins],['miss',A.filter(a=>S.p[a.id]>=5).length],['places',S.seen.length+'/3']].map(([k,v])=>`<div class="card stat"><b>${v}</b>${u(k)}</div>`).join('')}</div>
+<h2>${u('how')}</h2><div class="grid">${HW.map((h,i)=>`<div class="card"><div><h3>${i+1}. ${L(h[0])}</h3>${L(h[1])}</div></div>`).join('')}</div>`};
+R.explore=()=>{$('#app').innerHTML=`<h2>${u('explore')}</h2><div class="grid">${DS.map(dCard).join('')}</div><p><a class="btn" href="#map">${u('map')}</a></p>`};
+R.p360=a=>{const i=Math.max(0,Math.min(Number.isFinite(+a)?(+a||0):0,P.length-1)),sc=P[i],my=tok,d=DS.find(x=>x.k==sc.d),own=userPano[i]||PANO[i].src;see(sc.d);
+$('#app').innerHTML=`<h2>${u('p360t')}</h2><div class="tabs">${P.map((s,j)=>`<a class="btn${j==i?' pri':''}" href="#p360/${j}">${L(s.n)}</a>`).join('')}</div>
+<div class="viewer${own?'':' fr'}" id="v"${own?` tabindex="0" aria-label="${esc(L(sc.n))}"`:''}>${own?`<div class="msg" id="ld">${u('load')}</div><div class="tools"><button id="rs">⟲ ${u('reset')}</button><button id="zi" aria-label="zoom in">＋</button><button id="zo" aria-label="zoom out">－</button><button id="fs" aria-label="fullscreen">⛶</button></div>`:''}</div>
+<div class="tabs" id="srcs"${own||sc.e.length<2?' hidden':''}>${sc.e.map((s,j)=>`<button class="btn" data-j="${j}">${L(s.t)}</button>`).join('')}</div>
+<p><small id="cr"></small></p><div class="info" id="inf">${sc.f.map(f=>`<p><b>${L(f[0])}</b><br>${L(f[1])}</p>`).join('')}</div>
+<p><button id="ls">🔊 ${u('listen')}</button> <button id="ci">📍 ${u('ci')}</button> <a class="btn" href="#adv/${d.a}">${L(A.find(x=>x.id==d.a).ti)}</a>${own?` <button id="bk">↩ ${u('back360')}</button>`:''}</p>
+<p><small>${u('hint')}</small></p><p><input id="pc" placeholder="${u('crph')}" maxlength="160"> <button id="pb">${u('own')}</button><input id="pf" type="file" accept="image/*" hidden></p>`;
+$('#pb').onclick=()=>$('#pf').click();$('#pf').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{userPano[i]=fr.result;userCr[i]=$('#pc').value.trim().slice(0,160)||u('nocr');go()};fr.readAsDataURL(f)};
+const ss=window.speechSynthesis,ll=sc.ll||d.ll,ck=sc.id||d.k;
+if(ss)$('#ls').onclick=()=>{if(ss.speaking)return ss.cancel();const t=new SpeechSynthesisUtterance(L(sc.n)+'. '+sc.f.map(f=>L(f[1])).join(' '));t.lang=S.lang=='ar'?'ar':'en-US';ss.speak(t)};else $('#ls').remove();
+// GPS check-in is checked on the device only; nothing is sent anywhere. shortcut: client-side, a spoofed GPS passes — fine for a prototype, verify on a server before real rewards.
+$('#ci').onclick=()=>{if(!navigator.geolocation)return toast(u('gpsNo'));navigator.geolocation.getCurrentPosition(p=>{if(km(p.coords.latitude,p.coords.longitude,ll[0],ll[1])>2)return toast(u('ciFar'));if(S.ci.includes(ck))return toast(u('ciDone'));S.ci.push(ck);S.xp+=30;S.coins+=15;chk();save();toast(u('ciOk'))},()=>toast(u('gpsNo')),{enableHighAccuracy:true,timeout:12000,maximumAge:0})};
+if(!own){let ldd=0;const show=(j,l)=>{ldd=ldd||l;const s=sc.e[j],web=/^https?:$/.test(location.protocol),ok=s.u&&(web||!/youtube\.com\/embed/.test(s.u)),ar=S.lang=='ar';$('#v').innerHTML=!ok?`<div class="msg"><div><p>${s.t?L(s.t):''}</p><a class="btn pri" href="${s.l}" target="_blank" rel="noopener noreferrer">▶ ${s.u?(ar?'شاهد على يوتيوب':'Watch on YouTube'):(ar?'ابحث عن فيديو 360° على يوتيوب':'Find 360° videos on YouTube')}</a>${s.u?`<p class="travel-muted">${ar?'الفيديو لا يعمل داخل الصفحة عند فتحها من واتساب أو الملفات. ارفع الملف على موقع (https) ليعمل هنا.':'The video cannot play inside the page when opened from WhatsApp or Files. Host the file over https to play it here.'}</p>`:''}</div></div>`:!ldd?`<div class="msg"><div><p>${s.t?L(s.t):''}</p><button class="btn pri" id="lt">▶ ${ar?'تشغيل الجولة (يستهلك بيانات)':'Load tour (uses data)'}</button></div></div>`:`<iframe loading="lazy" src="${s.u}" title="${esc(L(sc.n))} — 360°" allow="fullscreen; accelerometer; gyroscope; xr-spatial-tracking" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;$('#cr').innerHTML=`${u('src360')}: ${esc(s.c)} · <a href="${s.l}" target="_blank" rel="noopener noreferrer">${u('open360')}</a>`;document.querySelectorAll('#srcs .btn').forEach((x,k)=>x.classList.toggle('pri',k==j))};
+const bind=()=>{const b=$('#lt');if(b)b.onclick=()=>{show(+(document.querySelector('#srcs .pri')?.dataset.j||0),1);bind()}};show(0);bind();$('#srcs').onclick=e=>{const b=e.target.closest('button');if(b){show(+b.dataset.j,1);bind()}}}
+else{$('#bk').onclick=()=>{userPano[i]=PANO[i].src=null;go()};
+lt().then(()=>{if(my!=tok)return;const el=$('#v'),b=base(el),cam=b.cam,TAU=6.2832,cl=x=>Math.max(30,Math.min(90,x));
+const mat=new THREE.MeshBasicMaterial({color:0x091321});b.sc.add(new THREE.Mesh(new THREE.SphereGeometry(500,48,32).scale(-1,1,1),mat));
+loadPano(i).then(c=>{if(my!=tok)return;const t=new THREE.Texture(c);t.needsUpdate=true;t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;t.anisotropy=Math.min(4,b.r.capabilities.getMaxAnisotropy());mat.map=t;mat.color.set(0xffffff);mat.needsUpdate=true;b.dirty();$('#cr').textContent=userCr[i]||L(PANO[i].cr)||u('nocr');$('#ld').remove()}).catch(e=>{if(my!=tok)return;toast(u(e=='ratio'?'pratio':'pfail'));userPano[i]=PANO[i].src=null;go()});
+let lon=0,lat=.05,fov=75,pk='';const V=(lo,la)=>new THREE.Vector3(Math.cos(la)*Math.cos(lo),Math.sin(la),Math.cos(la)*Math.sin(lo));
+b.tick(()=>{const k=lon+','+lat+','+fov;if(k==pk)return false;pk=k;cam.fov=fov;cam.updateProjectionMatrix();cam.lookAt(V(lon,lat));cam.updateMatrixWorld()});
+const pts=new Map();
+el.onpointerdown=e=>{if(e.target.closest('button'))return;el.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])};
+el.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;if(pts.size==1){const k=fov/75*.005;lon-=(e.clientX-o[0])*k;lat=Math.max(-1.4,Math.min(1.4,lat+(e.clientY-o[1])*k))}else{const q=[...pts.entries()].find(([id])=>id!=e.pointerId)[1];fov=cl(fov*Math.hypot(o[0]-q[0],o[1]-q[1])/Math.hypot(e.clientX-q[0],e.clientY-q[1]))}pts.set(e.pointerId,[e.clientX,e.clientY]);b.dirty()};
+el.onpointerup=el.onpointercancel=e=>pts.delete(e.pointerId);
+el.onwheel=e=>{e.preventDefault();fov=cl(fov+e.deltaY*.05);b.dirty()};
+el.onkeydown=e=>{const k={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(k){lon+=k[0];lat=Math.max(-1.4,Math.min(1.4,lat+k[1]));e.preventDefault();b.dirty()}};
+$('#rs').onclick=()=>{lon=0;lat=.05;fov=75;b.dirty()};$('#zi').onclick=()=>{fov=cl(fov-10);b.dirty()};$('#zo').onclick=()=>{fov=cl(fov+10);b.dirty()};
+$('#fs').onclick=()=>{try{(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}}}).catch(()=>{if(my==tok&&$('#ld'))$('#ld').innerHTML=u('err')})}};
+R.m3d=a=>{const i=Math.max(0,Math.min(Number.isFinite(+a)?(+a||0):0,5)),my=tok;
+$('#app').innerHTML=`<h2>${u('m3dt')}</h2><div class="tabs">${MN.map((m,j)=>`<a class="btn${j==i?' pri':''}" href="#m3d/${j}">${L(m)}</a>`).join('')}</div>
+<div class="viewer" id="v"><div class="msg" id="ld">${u('load')}</div><div class="tools"><button id="rs">⟲ ${u('reset')}</button></div></div><div class="info" id="inf">${u('hint3')}</div><p><small>${u('modnote')}</small></p>`;
+lt().then(()=>{if(my!=tok)return;const el=$('#v'),b=base(el),{sc,cam,r}=b;cam.fov=50;
+sc.add(new THREE.AmbientLight(0xffffff,.75));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(5,8,5);sc.add(dl);sc.add(new THREE.GridHelper(12,12,0x56c9bd,0x14243a));
+const ms=B[i]();ms.forEach(m=>sc.add(m));
+const ctl=new THREE.OrbitControls(cam,r.domElement);ctl.enableDamping=true;ctl.minDistance=3;ctl.maxDistance=16;ctl.addEventListener('change',b.dirty);
+const home=()=>{cam.position.set(5,3.5,6.5);ctl.target.set(0,1.8,0);ctl.update();b.dirty()};home();b.tick(()=>ctl.update()===true);
+const rc=new THREE.Raycaster(),mv=new THREE.Vector2();let d0;const cv=r.domElement;
+cv.addEventListener('pointerdown',e=>d0=[e.clientX,e.clientY]);
+cv.addEventListener('pointerup',e=>{if(!d0||Math.hypot(e.clientX-d0[0],e.clientY-d0[1])>5)return;const q=cv.getBoundingClientRect();mv.set((e.clientX-q.left)/q.width*2-1,-((e.clientY-q.top)/q.height)*2+1);rc.setFromCamera(mv,cam);const h=rc.intersectObjects(ms)[0];if(h&&h.object.userData.i){const t=h.object.userData.i;ms.forEach(m=>m.material.emissive.setHex(0));h.object.material.emissive.setHex(0x554400);b.dirty();$('#inf').innerHTML='<b>'+L([t[0],t[1]])+'</b><br>'+L([t[2],t[3]])}});
+$('#rs').onclick=home;const oldDispose=cur;cur=()=>{ctl.removeEventListener('change',b.dirty);ctl.dispose();oldDispose()};$('#ld').remove()}).catch(()=>{if(my==tok&&$('#ld'))$('#ld').innerHTML=u('err')})};
+const fin=ad=>{$('#app').innerHTML=`<div class="hero" style="text-align:center;align-items:center"><div style="font-size:80px;animation:pop 1s">🏆</div><h1>${u('fin')}</h1><h2>${L(ad.ti)}</h2><p>+150 XP · +75 🪙</p><p>${u('ownbadge')}: ${BD.find(b=>b[0]==ad.b)[3]} ${L(BD.find(b=>b[0]==ad.b)[1])}</p><p><a class="btn pri" href="#adv">${u('adv')}</a> <a class="btn" href="#rew">${u('rew')}</a></p></div>`};
+R.adv=a=>{const ad=A.find(x=>x.id==a);
+if(!ad){$('#app').innerHTML=`<h2>${u('adv')}</h2><div class="grid">${A.map(x=>{const n=S.p[x.id];return`<div class="card"><div><div style="font-size:40px">${x.em}</div><h3>${L(x.ti)}</h3><p>${L(DS.find(d=>d.a==x.id).n)}</p><div class="bar"><i style="width:${n*20}%"></i></div><small>${n}/5</small><p><a class="btn pri" href="#adv/${x.id}">${n>=5?u('view'):n?u('cont'):u('begin')}</a></p></div></div>`}).join('')}</div>`;return}
+const d=DS.find(d=>d.a==a),n=S.p[a];see(d.k);if(n>=5)return fin(ad);const s=ad.st[n];
+$('#app').innerHTML=`<p><a href="#adv">← ${u('adv')}</a></p><h2>${ad.em} ${L(ad.ti)}</h2><div class="bar"><i style="width:${n*20}%"></i></div><small>${u('stage')} ${n+1}/5</small>${n?'':`<div class="info">${L(ad.sty)}</div>`}
+<div class="card" style="margin-top:12px">${pic(DS.indexOf(d),L(d.n))}<div><h3>${L(s.t)}</h3><p><a class="btn" href="#p360/${s.pa}">360°</a> <a class="btn" href="#m3d/${s.mo}">3D</a></p><p><b>${L(s.q)}</b></p><div id="op">${s.o[S.lang=='ar'?1:0].map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}</div><div id="fb" class="info" aria-live="polite" hidden></div></div></div>`;
+$('#op').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const j=+b.dataset.j,fb=$('#fb');fb.hidden=false;
+if(j!=s.c){b.classList.add('no');fb.innerHTML='❌ '+u('wrong');return}if(S.p[a]!==n){document.querySelectorAll('.opt').forEach(x=>x.disabled=true);fb.textContent=u('wrong');return}
+document.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('ok');
+S.xp+=20;S.coins+=10;S.p[a]=n+1;let m='+20 XP · +10 🪙';if(n==4){S.xp+=50;S.coins+=25;m+=' · '+u('bonus')}
+chk();save();toast(m);fb.innerHTML='✅ '+u('correct')+' '+L(s.f)+'<p><button class="pri" id="nx">'+(n==4?u('done'):u('next'))+'</button></p>';$('#nx').onclick=()=>R.adv(a)}};
+R.rew=()=>{const lv=Math.floor(S.xp/100)+1,pr=S.xp%100,done=A.filter(a=>S.p[a.id]>=5);
+$('#app').innerHTML=`<h2>${u('prof')}</h2><div class="card"><div><label>${u('nick')}<br><input id="nm" maxlength="20" value="${esc(S.name)}"></label>
+<p>${u('level')}: <b>${lv}</b> · XP: <b>${S.xp}</b> · 🪙 <b>${S.coins}</b> · ${u('miss')}: <b>${done.length}</b></p><small>${u('nextlv')}: ${pr}/100</small><div class="bar"><i style="width:${pr}%"></i></div></div></div>
+<h2>${u('badges')}</h2><div class="grid">${BD.map(b=>`<div class="card badge${b[2]()?'':' lock'}"><span>${b[3]}</span>${L(b[1])}<br>${b[2]()?'✔':'🔒'}</div>`).join('')}</div>
+<h2>${u('comp')}</h2><div class="info">${done.length?done.map(a=>a.em+' '+L(a.ti)).join('<br>'):u('none')}</div>
+<h2>${u('recent')}</h2><div class="info">${S.ach.length?S.ach.slice(-3).reverse().map(id=>{const b=BD.find(x=>x[0]==id);return b[3]+' '+L(b[1])}).join('<br>'):u('none')}</div>
+<h2>${u('partner')}</h2><p>${u('pnote')}</p><div class="grid">${U.pr.map(p=>`<div class="card badge lock"><span>🎁</span>${L(p)}<br><small>—</small></div>`).join('')}</div>
+<p><button id="ra">${u('rall')}</button></p>`;
+$('#nm').oninput=e=>{S.name=e.target.value.slice(0,20);save()};
+$('#ra').onclick=()=>{const o=document.createElement('div');o.className='ov';o.innerHTML=`<div role="dialog" aria-modal="true"><p>${u('conf')}</p><button class="pri" id="y">${u('yes')}</button> <button id="c">${u('no')}</button></div>`;document.body.appendChild(o);$('#c').focus();$('#c').onclick=()=>o.remove();$('#y').onclick=()=>{Object.assign(S,{xp:0,coins:0,p:{a1:0,a2:0,a3:0},ach:[],seen:[],ci:[],name:'Explorer'});save();o.remove();go()}}};
+R.map=()=>{const pj=(la,lo)=>[(lo-24.5)*33,(32.2-la)*38],ln=a=>a.map(([la,lo])=>pj(la,lo).join(',')).join(' ');
+$('#app').innerHTML=`<h2>${u('map')}</h2><div class="tools" style="position:static;flex-direction:row;margin-bottom:8px"><button id="zi" aria-label="zoom in">＋</button><button id="zo" aria-label="zoom out">－</button><span style="align-self:center;color:var(--gold)">${u('legend')}</span></div>
+<svg class="map" id="sv" viewBox="0 0 420 400" role="img" aria-label="Map of Egypt"><polygon points="${ln([[31.6,25],[31,29],[31.6,31],[31.2,32.3],[31.3,34.2],[29.5,34.9],[27.8,34.2],[28.1,33.5],[29.9,32.7],[27.3,33.6],[23.9,35.6],[22,36.9],[22,25]])}" fill="#1b3350" stroke="#3a5a80"/><polyline points="${ln([[31.4,31.3],[30,31.25],[27.2,31.2],[26.1,32],[25.7,32.65],[24.1,32.9]])}" fill="none" stroke="#56c9bd" stroke-width="3"/>
+${DS.map((d,i)=>{const[x,y]=pj(...d.ll);return`<circle class="mk" data-i="${i}" cx="${x}" cy="${y}" r="9" tabindex="0" role="button" aria-label="${esc(L(d.n))}"/><text x="${x+12}" y="${y+4}" fill="#f8f5ee" font-size="12">${L(d.n).split(/[,،]/)[0]}</text>`}).join('')}</svg>
+<div class="info" id="pp">${u('mhint')}</div><p><small>${u('mapnote')}</small></p>`;
+let vb=[0,0,420,400];const sv=$('#sv'),ap=()=>{sv.setAttribute('viewBox',vb.join(' '));sv.querySelectorAll('.mk').forEach(c=>c.setAttribute('r',9*vb[2]/420))};
+const sv2=(x,y,w)=>{w=Math.max(80,Math.min(420,w));const h=w*400/420;vb=[Math.max(0,Math.min(420-w,x)),Math.max(0,Math.min(400-h,y)),w,h];ap()};
+const zm=f=>{const w=vb[2]*f;sv2(vb[0]+(vb[2]-w)/2,vb[1]+(vb[3]-w*400/420)/2,w)};
+$('#zi').onclick=()=>zm(.7);$('#zo').onclick=()=>zm(1.4);sv.onwheel=e=>{e.preventDefault();zm(e.deltaY<0?.85:1.18)};
+const pt=new Map();let mv=0;
+sv.onpointerdown=e=>{pt.set(e.pointerId,[e.clientX,e.clientY]);mv=0};
+sv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;if(pt.size==1){const k=vb[2]/sv.clientWidth,dx=e.clientX-o[0],dy=e.clientY-o[1];mv+=Math.abs(dx)+Math.abs(dy);sv2(vb[0]-dx*k,vb[1]-dy*k,vb[2])}else{const q=[...pt.entries()].find(([id])=>id!=e.pointerId)[1];mv+=9;zm(Math.hypot(e.clientX-q[0],e.clientY-q[1])/Math.hypot(o[0]-q[0],o[1]-q[1])>1?.97:1.03)}pt.set(e.pointerId,[e.clientX,e.clientY])};
+sv.onpointerup=sv.onpointercancel=e=>pt.delete(e.pointerId);
+const sh=c=>{const d=DS[+c.dataset.i];$('#pp').innerHTML=`<h3>${L(d.n)}</h3><p>${L(d.d)}</p><p>${L(A.find(x=>x.id==d.a).ti)}</p><a class="btn pri" href="#explore">${u('explore')}</a> <a class="btn" href="#adv/${d.a}">${u('adv')}</a> <a class="btn" href="#p360/${d.pa}">360°</a>`};
+sv.onclick=e=>{const c=e.target.closest('.mk');if(c&&mv<6)sh(c)};sv.onkeydown=e=>{const c=e.target.closest('.mk');if(c&&(e.key=='Enter'||e.key==' ')){e.preventDefault();sh(c)}}};
+const G=[{k:'karnak',i:1,t:'greg',w:'4032×3024',iw:1280,ih:960,h:230,credit:'Warren LeMay · CC0',source:'https://commons.wikimedia.org/wiki/File:The_Great_Hypostyle_Hall,_Karnak_Temple,_Luxor,_LG,_EGY_(48009461648).jpg'},{k:'giza',i:0,t:'greg',w:'2000×1125',iw:1280,ih:720,h:230,credit:'Douwe C. van der Zee · CC BY-SA 4.0',source:'https://commons.wikimedia.org/wiki/File:Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg'},{k:'philae',i:2,t:'greg',w:'4032×3024',iw:1280,ih:960,h:230,credit:'Warren LeMay · CC0',source:'https://commons.wikimedia.org/wiki/File:Philae_Temple_Complex,_Agilkia_Island,_Aswan,_AG,_EGY_(48027051346).jpg'}];
+R.gal=()=>{$('#app').innerHTML=`<h2>${u('gal')}</h2><p><small>${u('galn')}</small></p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">${G.map(g=>{const d=DS[g.i];return`<div class="card"><div class="strip" tabindex="0" aria-label="${esc(L(d.n))}" style="padding:0"><img data-k="${g.i}" loading="lazy" decoding="async" width="${g.iw}" height="${g.ih}" src="${TH[g.k]}" alt="${esc(L(d.n))}" style="height:${g.h}px;object-fit:cover"></div><div><h3>${L(d.n)}</h3><p><b>${u(g.t)}</b> · ${g.w}px</p><p><small>${u('gsrc')}: <a href="${g.source}" target="_blank" rel="noopener noreferrer">${esc(g.credit)} — Wikimedia Commons</a></small></p><p><a class="btn pri" href="#adv/${d.a}">${u('explore')}</a> <a class="btn" href="#p360/${d.pa}">360°</a></p></div></div>`}).join('')}</div>`};
+// ---- Smart Travel Assistant ----
+const TRAVEL_CITIES=[['giza',['Giza','الجيزة']],['luxor',['Luxor','الأقصر']],['aswan',['Aswan','أسوان']],['cairo',['Cairo','القاهرة']],['alex',['Alexandria','الإسكندرية']]];
+// fee/student = [Egyptian, Foreign] in EGP. est = [Egyptian is estimate, Foreign is estimate]. move = extra transfer minutes. best = preferred time of day.
+const TRAVEL_PLACES=[
+ {id:'pyramids',city:'giza',name:['Giza Pyramids Plateau','هضبة أهرامات الجيزة'],lat:29.9792,lon:31.1342,time:150,move:0,best:'am',fee:[60,700],student:[30,350],est:[0,0],sc:{history:5,photos:5,family:3,adventure:4},desc:['The iconic pyramid complex and plateau.','مجمع الأهرامات الشهير والهضبة الأثرية.']},
+ {id:'sphinx',city:'giza',name:['Great Sphinx','أبو الهول'],lat:29.9753,lon:31.1376,time:45,move:0,best:'any',fee:[60,700],student:[30,350],est:[0,0],sc:{history:4,photos:5,family:4,adventure:2},desc:['The monumental limestone guardian beside the pyramids.','تمثال الحارس الجيري الضخم بجوار الأهرامات.']},
+ {id:'solar',city:'giza',name:['Khufu Ship Museum','متحف مراكب خوفو'],lat:29.9788,lon:31.1372,time:45,move:0,best:'any',fee:[60,700],student:[30,350],est:[0,0],sc:{history:3,photos:2,family:3,adventure:1},desc:['Discover the story of the royal boat.','اكتشف حكاية المركب الملكي.']},
+ {id:'gem',city:'giza',name:['Grand Egyptian Museum','المتحف المصري الكبير'],lat:29.9934,lon:31.1205,time:180,move:0,best:'pm',fee:[220,1830],student:[110,920],est:[0,0],sc:{history:5,photos:2,family:5,adventure:1},desc:['Explore ancient Egyptian collections near the Giza plateau.','استكشف مجموعات الآثار المصرية بالقرب من هضبة الجيزة.']},
+ {id:'karnak',city:'luxor',name:['Karnak Temple','معبد الكرنك'],lat:25.7188,lon:32.6573,time:150,move:0,best:'am',fee:[50,600],student:[25,300],est:[1,1],sc:{history:5,photos:5,family:3,adventure:3},desc:['The vast temple complex with the Great Hypostyle Hall.','مجمع المعابد الضخم وقاعة الأعمدة الكبرى.']},
+ {id:'luxortemple',city:'luxor',name:['Luxor Temple','معبد الأقصر'],lat:25.6995,lon:32.6390,time:60,move:0,best:'pm',fee:[40,500],student:[20,250],est:[1,0],sc:{history:4,photos:5,family:4,adventure:2},desc:['Beautiful at sunset, when the columns are lit.','رائع وقت الغروب مع إضاءة الأعمدة.']},
+ {id:'vok',city:'luxor',name:['Valley of the Kings','وادي الملوك'],lat:25.7402,lon:32.6014,time:120,move:30,best:'am',fee:[65,750],student:[33,375],est:[1,0],sc:{history:5,photos:2,family:2,adventure:4},desc:['Royal tombs on the West Bank; go early to beat the heat.','مقابر الملوك على البر الغربي؛ الأفضل الذهاب مبكراً.']},
+ {id:'luxormuseum',city:'luxor',name:['Luxor Museum','متحف الأقصر'],lat:25.7042,lon:32.6378,time:60,move:0,best:'any',fee:[35,400],student:[18,200],est:[1,0],sc:{history:4,photos:2,family:4,adventure:1},desc:['A compact, well-lit museum of Theban treasures.','متحف منظم ومضيء لكنوز طيبة.']},
+ {id:'philae',city:'aswan',name:['Philae Temple','معبد فيلة'],lat:24.0253,lon:32.8841,time:90,move:30,best:'am',fee:[50,550],student:[25,275],est:[1,0],sc:{history:4,photos:5,family:4,adventure:3},desc:['The island temple of Isis, reached by a short boat ride (paid separately).','معبد إيزيس على الجزيرة، ويُزار بقارب قصير (يُدفع بشكل منفصل).']},
+ {id:'qubbet',city:'aswan',name:['Qubbet el-Hawa Tombs','مقابر قبة الهوا'],lat:24.1105,lon:32.8875,time:60,move:15,best:'pm',fee:[20,200],student:[10,100],est:[1,0],sc:{history:4,photos:4,family:2,adventure:3},desc:['Cliff tombs with a sweeping view over the Nile.','مقابر منحوتة في الجبل بإطلالة واسعة على النيل.']},
+ {id:'komombo',city:'aswan',name:['Kom Ombo Temple','معبد كوم أمبو'],lat:24.4524,lon:32.9284,time:60,move:60,best:'pm',fee:[40,450],student:[20,225],est:[1,0],sc:{history:4,photos:4,family:3,adventure:2},desc:['A twin temple on the Nile, about an hour north of Aswan.','معبد مزدوج على النيل، يبعد نحو ساعة شمال أسوان.']},
+ {id:'egmuseum',city:'cairo',name:['Egyptian Museum, Tahrir','المتحف المصري بالتحرير'],lat:30.0478,lon:31.2336,time:120,move:0,best:'am',fee:[30,300],student:[15,150],est:[1,1],sc:{history:5,photos:2,family:4,adventure:1},desc:['Classic museum of pharaonic antiquities in downtown Cairo.','المتحف الكلاسيكي للآثار الفرعونية في وسط القاهرة.']},
+ {id:'citadel',city:'cairo',name:['Citadel of Saladin','قلعة صلاح الدين'],lat:30.0287,lon:31.2599,time:120,move:20,best:'pm',fee:[30,300],student:[15,150],est:[1,1],sc:{history:4,photos:5,family:3,adventure:2},desc:['Medieval fortress with the Muhammad Ali Mosque and city views.','قلعة من العصور الوسطى بها مسجد محمد علي وإطلالة على المدينة.']},
+ {id:'muizz',city:'cairo',name:['Al-Muizz Street','شارع المعز'],lat:30.0510,lon:31.2620,time:90,move:15,best:'pm',fee:[0,0],student:[0,0],est:[1,1],sc:{history:5,photos:5,family:3,adventure:3},desc:['An open-air walk through Islamic Cairo; some monuments charge separately.','جولة مفتوحة في القاهرة الإسلامية؛ وبعض الآثار تُحاسَب بشكل منفصل.']},
+ {id:'coptic',city:'cairo',name:['Coptic Cairo','القاهرة القبطية'],lat:30.0053,lon:31.2305,time:75,move:15,best:'am',fee:[10,100],student:[5,50],est:[1,1],sc:{history:4,photos:3,family:3,adventure:1},desc:['Ancient churches and the Hanging Church area.','كنائس قديمة ومنطقة الكنيسة المعلقة.']},
+ {id:'saqqara',city:'cairo',name:['Saqqara Necropolis','منطقة سقارة'],lat:29.8713,lon:31.2165,time:120,move:45,best:'am',fee:[30,300],student:[15,150],est:[1,1],sc:{history:5,photos:3,family:2,adventure:4},desc:['Home of the Step Pyramid of Djoser, south of Cairo.','موطن هرم زوسر المدرّج جنوب القاهرة.']},
+ {id:'qaitbay',city:'alex',name:['Qaitbay Citadel','قلعة قايتباي'],lat:31.2140,lon:29.8856,time:75,move:0,best:'pm',fee:[60,150],student:[30,75],est:[1,1],sc:{history:4,photos:5,family:4,adventure:2},desc:['Sea fortress on the site of the ancient lighthouse.','قلعة بحرية مبنية في موقع فنار الإسكندرية القديم.']},
+ {id:'pompey',city:'alex',name:['Pompey’s Pillar','عمود السواري'],lat:31.1823,lon:29.8964,time:45,move:15,best:'am',fee:[20,200],student:[5,100],est:[1,1],sc:{history:4,photos:3,family:2,adventure:2},desc:['A Roman-era column rising above the Serapeum site.','عمود من العصر الروماني يعلو موقع السرابيوم.']},
+ {id:'komdikka',city:'alex',name:['Kom el-Dikka','كوم الدكة'],lat:31.1950,lon:29.9060,time:60,move:10,best:'am',fee:[20,200],student:[10,100],est:[1,1],sc:{history:4,photos:3,family:3,adventure:2},desc:['Roman amphitheatre and baths in the city centre.','مدرج وحمامات رومانية في وسط المدينة.']},
+ {id:'abusimbel',city:'aswan',solo:true,name:['Abu Simbel Temples','معابد أبو سمبل'],lat:22.3372,lon:31.6258,time:90,move:180,best:'am',fee:[65,750],student:[33,375],est:[1,0],sc:{history:5,photos:5,family:2,adventure:5},desc:['Ramesses II’s rock temples; a full-day trip (about 3 hours each way).','معابد رمسيس الثاني المنحوتة في الصخر؛ رحلة يوم كامل (نحو 3 ساعات في كل اتجاه).']}
+];
+const km=(a,b,c,d)=>{const r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),q=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q))};
+let travelPosition=null;
+const TS={city:'giza',v:0,t:'adult'};
+R.travel=()=>{
+ const ar=S.lang==='ar',tx=(en,aa)=>ar?aa:en,fmt=n=>new Intl.NumberFormat(ar?'ar-EG':'en-US',{maximumFractionDigits:1}).format(n);
+ const placeName=p=>L(p.name),money=n=>fmt(n)+' '+u('egp');
+ const feeOf=p=>(TS.t==='student'?p.student:p.fee)[TS.v];
+ const costOf=(p,arr)=>(p.est[TS.v]?'≈ ':'')+money(arr[TS.v]);
+ const cityName=id=>L(TRAVEL_CITIES.find(c=>c[0]===id)[1]);
+ const hh=n=>String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+ const mapMode=()=>$('#travelmode').value;
+ const dirUrl=(p,origin)=>'https://www.google.com/maps/dir/?api=1&'+(origin?'origin='+encodeURIComponent(origin)+'&':'')+'destination='+p.lat+','+p.lon+'&travelmode='+mapMode();
+ const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+ const opt=(v,t,cur)=>`<option value="${v}"${String(cur)===String(v)?' selected':''}>${t}</option>`;
+ $('#app').innerHTML=`<section class="travel-head"><h1 style="font-size:clamp(27px,6vw,42px)">✦ ${u('travel')}</h1><p>${u('travelTag')}</p><div class="travel-actions"><button class="pri" id="gps">📍 ${u('gps')}</button><label>${tx('Travel mode','وسيلة المواصلات')} <select id="travelmode" style="width:auto;max-width:180px"><option value="driving">${tx('Car','سيارة')}</option><option value="transit">${tx('Public transport','مواصلات عامة')}</option><option value="walking">${tx('Walking','مشي')}</option><option value="bicycling">${tx('Cycling','دراجة')}</option></select></label><span id="gpsmsg" class="travel-muted" aria-live="polite">${u('nearHelp')}</span></div></section>
+ <h2>📍 ${u('near')}</h2><p class="travel-muted">${u('nearHelp')}</p><div class="travel-grid" id="nearlist"></div>
+ <h2>🗓️ ${u('trip')}</h2><section class="travel-card"><div class="travel-grid">
+  <label>${tx('City','المدينة')}<select id="tcity">${TRAVEL_CITIES.map(c=>opt(c[0],L(c[1]),TS.city)).join('')}</select></label>
+  <label>${u('hours')}<select id="thours">${[4,6,8,10].map(h=>opt(h,h+' '+tx('hours','ساعات'),6)).join('')}</select></label>
+  <label>${u('budget')} (${tx('tickets','التذاكر')})<input id="tbudget" type="number" min="0" step="100" value="1500"></label>
+  <label>${u('interest')}<select id="tinterest"><option value="history">${u('history')}</option><option value="photos">${u('photos')}</option><option value="family">${u('family')}</option><option value="adventure">${u('adventure')}</option></select></label>
+  <label>${tx('Visitor category','فئة الزائر')}<select id="visitor">${opt(0,u('egyptian'),TS.v)}${opt(1,u('foreign'),TS.v)}</select></label>
+  <label>${tx('Ticket type','نوع التذكرة')}<select id="ttype">${opt('adult',u('adult'),TS.t)}${opt('student',u('student'),TS.t)}</select></label>
+ </div><button class="pri" id="makeplan">✨ ${u('build')}</button><div id="itinerary" aria-live="polite"></div></section>
+ <h2>💰 ${u('prices')}</h2><section class="travel-card"><p class="travel-muted"><b id="pcity"></b></p><div class="travel-grid" id="ticketprices"></div><p class="travel-muted">${u('updated')} · ${u('priceNote')}</p><p class="travel-muted">${tx('Prices marked ≈ are estimates; Luxor and Aswan foreign prices come from 2026 published guides, while Cairo and Alexandria prices come from older ministry lists, so confirm before you go. Official booking:','الأسعار المسبوقة بـ ≈ تقديرية؛ وأسعار الأجانب في الأقصر وأسوان من أدلة منشورة في 2026، وأسعار القاهرة والإسكندرية من قوائم وزارية أقدم، فتأكد منها قبل السفر. الحجز الرسمي:')} <a href="https://egymonuments.gov.eg/" target="_blank" rel="noopener">EgyMonuments</a> · <a href="https://egymonuments.gov.eg/archaeological-sites/giza-plateau/" target="_blank" rel="noopener">${tx('Ministry of Tourism and Antiquities','وزارة السياحة والآثار')}</a></p><div class="travel-grid"><article class="travel-card"><h3>🚕 ${u('transport')}</h3><div class="travel-price">${tx('EGP 10–30','10–30 جنيه')}</div><p class="travel-muted">${tx('Indicative short public-transport ride; ride-hailing and taxis can cost more.','تقدير لرحلة قصيرة بالمواصلات العامة؛ تطبيقات النقل والتاكسي قد تكون أغلى.')}</p></article><article class="travel-card"><h3>🍽️ ${u('food')}</h3><div class="travel-price">${tx('EGP 150–500','150–500 جنيه')}</div><p class="travel-muted">${tx('Indicative meal per person, depending on venue.','تقدير لوجبة للفرد حسب المكان.')}</p></article><article class="travel-card"><h3>🏨 ${u('hotel')}</h3><div class="travel-price">${tx('EGP 1,000–6,000+','1,000–6,000+ جنيه')}</div><p class="travel-muted">${tx('Indicative room rate per night; dates and hotel category matter.','تقدير لسعر الغرفة في الليلة؛ يختلف حسب التاريخ ومستوى الفندق.')}</p></article></div></section>
+ <h2>🧠 ${u('smart')}</h2><p class="travel-muted">${u('recHelp')}</p><div id="recommendations" class="travel-grid"></div>`;
+ const inCity=()=>TRAVEL_PLACES.filter(p=>p.city===TS.city);
+ const renderNearby=()=>{
+  const list=TRAVEL_PLACES.map(p=>({p,d:travelPosition?km(travelPosition.lat,travelPosition.lon,p.lat,p.lon):null}));
+  if(travelPosition)list.sort((a,b)=>a.d-b.d);
+  $('#nearlist').innerHTML=list.map(({p,d})=>{const dist=d==null?u('noDist'):fmt(d)+' km';const origin=travelPosition?`${travelPosition.lat},${travelPosition.lon}`:'';return `<article class="travel-card"><h3>${placeName(p)}</h3><p>${L(p.desc)}</p><p class="travel-pill">${cityName(p.city)} · ${dist}</p><a class="btn pri" href="${dirUrl(p,origin)}" target="_blank" rel="noopener">🧭 ${u('directions')}</a></article>`}).join('')};
+ const renderTickets=()=>{
+  $('#pcity').textContent=cityName(TS.city)+' — '+(TS.v?u('foreign'):u('egyptian'));
+  $('#ticketprices').innerHTML=inCity().map(p=>`<article class="travel-card"><h3>${placeName(p)}</h3><div>${u('adult')}: <span class="travel-price">${costOf(p,p.fee)}</span></div><div>${u('student')}: <b>${costOf(p,p.student)}</b></div></article>`).join('')};
+ const renderRecs=()=>{
+  const budget=Math.max(0,Number($('#tbudget').value)||0),interest=$('#tinterest').value;
+  const choices=inCity().filter(p=>feeOf(p)<=budget).sort((a,b)=>b.sc[interest]-a.sc[interest]||feeOf(a)-feeOf(b));
+  $('#recommendations').innerHTML=choices.length?choices.map(p=>`<article class="travel-card"><h3>${placeName(p)}</h3><p>${L(p.desc)}</p><p class="travel-pill" aria-label="${tx('Match','الملاءمة')} ${p.sc[interest]}/5">${stars(p.sc[interest])} · ${p.time} ${tx('min','دقيقة')}</p><p class="travel-pill">${tx('Entry','الدخول')}: ${costOf(p,TS.t==='student'?p.student:p.fee)}</p><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}" target="_blank" rel="noopener">${u('openMap')}</a></article>`).join(''):`<p class="info">${tx('No matches at this budget. Increase your budget or choose another interest.','لا توجد اقتراحات ضمن الميزانية. زوّد الميزانية أو اختر اهتماماً آخر.')}</p>`};
+ const refresh=()=>{$('#itinerary').innerHTML='';renderTickets();renderRecs()};
+ renderNearby();refresh();
+ $('#travelmode').onchange=renderNearby;
+ $('#tcity').onchange=e=>{TS.city=e.target.value;refresh()};
+ $('#visitor').onchange=e=>{TS.v=+e.target.value;refresh()};
+ $('#ttype').onchange=e=>{TS.t=e.target.value;refresh()};
+ $('#tbudget').oninput=renderRecs;$('#tinterest').onchange=renderRecs;
+ $('#gps').onclick=()=>{const msg=$('#gpsmsg');if(!navigator.geolocation){msg.textContent=u('gpsNo');return}msg.textContent=u('gpsWait');navigator.geolocation.getCurrentPosition(pos=>{travelPosition={lat:pos.coords.latitude,lon:pos.coords.longitude};msg.textContent=u('gpsOk');renderNearby()},()=>{msg.textContent=u('gpsNo')},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})};
+ $('#makeplan').onclick=()=>{
+  const hrs=+$('#thours').value,budget=Math.max(0,Number($('#tbudget').value)||0),interest=$('#tinterest').value,avail=hrs*60-20,gap=15;
+  const out=$('#itinerary');
+  const ranked=inCity().slice().sort((a,b)=>b.sc[interest]-a.sc[interest]||feeOf(a)-feeOf(b));
+  const solo=ranked.find(p=>p.solo);
+  let picks=[],note='';
+  if(solo&&hrs>=10&&solo.sc[interest]>=Math.max(...ranked.filter(p=>!p.solo).map(p=>p.sc[interest]))&&feeOf(solo)<=budget){picks=[solo]}
+  else{
+   let used=0,spent=0;
+   for(const p of ranked.filter(p=>!p.solo)){const t=p.time+p.move+gap,f=feeOf(p);if(used+t<=avail&&spent+f<=budget&&picks.length<5){picks.push(p);used+=t;spent+=f}}
+   if(solo&&hrs<10)note=tx('Abu Simbel is a full-day trip (about 3 hours each way): choose 10 hours to include it.','أبو سمبل رحلة يوم كامل (نحو 3 ساعات في كل اتجاه): اختر 10 ساعات لإدراجه.');
+  }
+  if(!picks.length){out.innerHTML=`<div class="info"><p>${tx('Nothing fits these hours and ticket budget. Increase either one.','لا يوجد مكان يناسب هذه الساعات وميزانية التذاكر. زوّد أحدهما.')}</p>${note?`<p class="travel-muted">${note}</p>`:''}</div>`;return}
+  const rank={am:0,any:1,pm:2};
+  picks.sort((a,b)=>rank[a.best]-rank[b.best]);
+  let elapsed=0;
+  const rows=picks.map((p,i)=>{
+   let when;
+   if(p.solo){when=`${hh(4*60)} → ${hh(14*60)} · ${tx('depart early, about 3 hours each way','الانطلاق مبكراً، نحو 3 ساعات في كل اتجاه')}`}
+   else{elapsed+=p.move;const s=9*60+elapsed;elapsed+=p.time+gap;when=`${hh(s)} · ${p.time} ${tx('min','دقيقة')}`}
+   return `<div class="travel-place"><div><b>${i+1}. ${placeName(p)}</b><p class="travel-muted">${L(p.desc)}</p><span class="travel-pill">${when} · ${costOf(p,TS.t==='student'?p.student:p.fee)}</span></div><a class="btn" href="${dirUrl(p,'')}" target="_blank" rel="noopener">${u('directions')}</a></div>`}).join('');
+  const entry=picks.reduce((s,p)=>s+feeOf(p),0),anyEst=picks.some(p=>p.est[TS.v]);
+  out.innerHTML=`<div class="info"><h3>${u('planReady')} — ${cityName(TS.city)}</h3>${rows}<p><b>${tx('Ticket total','إجمالي التذاكر')}: ${anyEst?'≈ ':''}${money(entry)}</b></p><p class="travel-muted">${tx('Fits your ticket budget; transport and food are extra.','ضمن ميزانية التذاكر؛ المواصلات والطعام إضافيان.')}</p>${note?`<p class="travel-muted">${note}</p>`:''}<p class="travel-muted">${u('planNote')}</p></div>`};
+};
+
+// ---- Shell ----
+const NV=['home','explore','gal','p360','m3d','adv','map','travel','rew'];
+const setL=()=>{document.documentElement.lang=S.lang;document.documentElement.dir=S.lang=='ar'?'rtl':'ltr';$('#ft').textContent=u('disc')};
+function nav(pg){$('#nv').innerHTML=`<b>✦ EGYPT QUEST</b><div class="links">${NV.map(k=>`<a href="#${k}" class="${k==pg?'on':''}">${u(k)}</a>`).join('')}</div><button id="lg" aria-label="Language">${S.lang=='ar'?'EN':'عربي'}</button>`;$('#lg').onclick=()=>{S.lang=S.lang=='ar'?'en':'ar';save();setL();go()}}
+function go(){tok++;cur&&cur();cur=null;try{speechSynthesis.cancel()}catch(e){}const[pg,a]=(location.hash.slice(1)||'home').split('/');(Object.hasOwn(R,pg)?R[pg]:R.home)(a);nav(Object.hasOwn(R,pg)?pg:'home');scrollTo(0,0)}
+addEventListener('hashchange',go);addEventListener('offline',()=>toast(S.lang==='ar'?'انقطع الاتصال؛ قد لا تُحمّل الصور والمحركات الخارجية.':'You are offline; external images and 3D engines may not load.'));addEventListener('online',()=>toast(S.lang==='ar'?'عاد الاتصال بالإنترنت.':'Connection restored.'));setL();go();
+</script></body></html>
